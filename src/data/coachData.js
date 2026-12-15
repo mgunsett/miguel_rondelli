@@ -72,6 +72,8 @@ export const coachData = {
       title: 'Protagonismo con la pelota',
       text: 'Equipos que toman iniciativa: salida limpia desde el fondo, circulación rápida y ataque posicional. Generando un 70% de posesión promedio en cada llegada.',
       tag: 'Posesión con propósito',
+      kpi: '70%',
+      kpiLabel: 'de posesión promedio',
     },
     {
       id: 'presion',
@@ -79,6 +81,8 @@ export const coachData = {
       title: 'Presión alta coordinada',
       text: 'Recuperación inmediata tras pérdida y bloque adelantado. La defensa se apoya lejos del arco propio: promedio de menos de un gol en contra por partido.',
       tag: 'Recuperar arriba',
+      kpi: '<1',
+      kpiLabel: 'gol en contra por partido',
     },
     {
       id: 'estructura',
@@ -86,6 +90,8 @@ export const coachData = {
       title: '4-2-3-1 flexible',
       text: 'Estructura base con doble pivote y un enganche libre entre líneas. El sistema muta en ataque a 3-2-5 con laterales interiores, y en defensa a un bloque medio compacto.',
       tag: 'Sistema adaptable',
+      kpi: '4-2-3-1',
+      kpiLabel: 'sistema base',
     },
     {
       id: 'linea343',
@@ -94,6 +100,8 @@ export const coachData = {
       title: '3-4-3 en línea',
       text: 'Variante de apoyo: línea de tres centrales, mediocampo plano de cuatro con carrileros y tridente ofensivo. Un plan alternativo para ganar amplitud y presencia en campo rival.',
       tag: 'Variante de partido',
+      kpi: '3-4-3',
+      kpiLabel: 'plan alternativo',
     },
   ],
 
@@ -334,3 +342,12 @@ export const coachData = {
     },
   ],
 }
+
+// Totales de primera división calculados desde el récord de cada club (career[].record).
+// Es la fuente que usa el rediseño (hero, gestión), así los números cierran con la suma por club.
+export const careerTotals = (() => {
+  const recs = coachData.career.map((c) => c.record).filter(Boolean)
+  const sum = (k) => recs.reduce((a, r) => a + r[k], 0)
+  const pj = sum('pj'), pg = sum('pg'), pe = sum('pe'), pp = sum('pp')
+  return { pj, pg, pe, pp, ppm: +((pg * 3 + pe) / pj).toFixed(2), winPct: +((pg / pj) * 100).toFixed(1), clubs: recs.length }
+})()

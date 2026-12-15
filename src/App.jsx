@@ -18,7 +18,7 @@ function Landing() {
     <Box as="main" bg="brand.negro" overflowX="hidden">
       <Navbar />
       <Hero />
-      <Box mt="-100vh" position="relative" zIndex={21}>
+      <Box position="relative" zIndex={1}>
         <PhilosophySection />
         <CareerSection />
         <HonorsSection />

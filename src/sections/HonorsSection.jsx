@@ -1,145 +1,84 @@
-import { useRef, useEffect } from 'react'
-import { Box, Grid, Text, Flex } from '@chakra-ui/react'
-import { FaTrophy, FaTicketAlt, FaGraduationCap, FaMedal } from 'react-icons/fa'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import useScrubReveal from '../hooks/useScrubReveal'
+import { useEffect, useRef } from 'react'
+import { Box } from '@chakra-ui/react'
 import { coachData } from '../data/coachData'
+import { secSx, reduceMotion } from '../styles/dtVars'
 
-gsap.registerPlugin(ScrollTrigger)
+// Palmarés · Acta: cada logro es un renglón ancho, como un acta. El año en contorno
+// gigante, el título, el club, el detalle y su escudo. El destacado lleva una barra
+// roja y el año relleno en dorado.
 
-const HONOR_ICONS = {
-  trophy:  FaTrophy,
-  ticket:  FaTicketAlt,
-  academy: FaGraduationCap,
-  medal:   FaMedal,
-}
-
-function HonorCard({ honor, index }) {
-  const cardRef = useRef(null)
-  const Icon = HONOR_ICONS[honor.icon] ?? FaMedal
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(cardRef.current,
-        { y: 36, opacity: 0 },
-        {
-          y: 0, opacity: 1, duration: 0.75,
-          delay: index * 0.12,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: cardRef.current, start: 'top 88%', once: true },
-        }
-      )
-    })
-    return () => ctx.revert()
-  }, [index])
-
-  return (
-    <Box
-      ref={cardRef}
-      role="group"
-      style={{ opacity: 0 }}
-      bg="brand.carbon"
-      border="1px solid"
-      borderColor={honor.featured ? 'brand.dorado' : 'brand.linea'}
-      borderRadius="14px"
-      p={{ base: 5, md: 7 }}
-      position="relative"
-      overflow="hidden"
-      transition="border-color 0.35s, transform 0.35s, background 0.35s"
-      _hover={{
-        borderColor: 'brand.dorado',
-        transform: 'translateY(-4px)',
-        bg: 'brand.doradoAlpha',
-      }}
-    >
-      {/* Watermark */}
-      <Box
-        position="absolute"
-        right="-20px"
-        bottom="-30px"
-        color={honor.featured ? 'brand.dorado' : 'brand.bone'}
-        opacity={0.06}
-        pointerEvents="none"
-        transition="opacity 0.4s, color 0.4s"
-        _groupHover={{ opacity: 0.12, color: 'brand.dorado' }}
-      >
-        <Box as={Icon} fontSize="150px" />
-      </Box>
-
-      <Flex align="flex-start" justify="space-between" position="relative">
-        <Box
-          as={Icon}
-          fontSize="30px"
-          color={honor.featured ? 'brand.dorado' : 'brand.gray'}
-          transition="color 0.35s"
-          _groupHover={{ color: 'brand.dorado' }}
-        />
-        <Text fontFamily="heading" fontSize={{ base: '2xl', md: '3xl' }}
-          color={honor.featured ? 'brand.dorado' : 'brand.gray'}
-          lineHeight={1}
-          transition="color 0.35s"
-          _groupHover={{ color: 'brand.doradoLight' }}>
-          {honor.year}
-        </Text>
-      </Flex>
-
-      <Box position="relative" mt={{ base: 5, md: 8 }}>
-        <Text fontFamily="heading" fontSize={{ base: '2xl', md: '3xl' }} color="brand.bone" lineHeight={1}>
-          {honor.title}
-        </Text>
-        <Text fontFamily="mono" fontSize="10px" color="brand.rojoLight"
-          textTransform="uppercase" letterSpacing="0.2em" mt={2}>
-          {honor.club}
-        </Text>
-        <Text fontFamily="body" fontSize={{ base: 'xs', md: 'sm' }} color="brand.gray"
-          lineHeight={1.6} mt={3}>
-          {honor.detail}
-        </Text>
-      </Box>
-    </Box>
-  )
-}
+// El escudo sale de la trayectoria: el club del logro con el que empieza un club de career
+const logoFor = (club) =>
+  coachData.career.find((c) => c.club === club || c.club.startsWith(club) || club.startsWith(c.club))?.logo
 
 export function HonorsSection() {
-  const sectionRef = useRef(null)
-  const titleRef   = useRef(null)
+  const listRef = useRef(null)
 
-  useScrubReveal(sectionRef, {
-    elements: [{ ref: titleRef, fromVars: { y: 50, opacity: 0 }, vars: { y: 0, opacity: 1 } }],
-    start: 'top 80%',
-    end:   'top 40%',
-  })
+  useEffect(() => {
+    const rows = [...(listRef.current?.querySelectorAll('.rw') || [])]
+    if (reduceMotion()) { rows.forEach((r) => r.classList.add('in')); return }
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+    }), { threshold: 0.2 })
+    rows.forEach((r) => io.observe(r))
+    return () => io.disconnect()
+  }, [])
 
   return (
-    <Box
-      as="section"
-      id="palmares"
-      ref={sectionRef}
-      bg="brand.negro"
-      py={{ base: 16, lg: 20 }}
-      px={{ base: 5, lg: 10 }}
-    >
-      <Box maxW="1400px" mx="auto">
-        <Box ref={titleRef} mb={{ base: 8, lg: 10 }}>
-          <Text fontFamily="mono" fontSize="10px" color="brand.boneWarm"
-            textTransform="uppercase" letterSpacing="widest">
-            Destacados
-          </Text>
-          <Text as="h2" fontFamily="heading" fontSize={{ base: '5xl', lg: '6xl' }}
-            color="brand.dorado" lineHeight={1}>
-            Logros
-          </Text>
-        </Box>
-
-        <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }} gap={5}>
-          {coachData.honors.map((honor, i) => (
-            <HonorCard key={honor.title + honor.year} honor={honor} index={i} />
-          ))}
-        </Grid>
-      </Box>
+    <Box as="section" id="palmares" sx={sx}>
+      <div className="sh">
+        <div className="k">Logros a nivel club</div>
+        <h2>Palmarés</h2>
+      </div>
+      <div className="ls" ref={listRef}>
+        {coachData.honors.map((h, i) => {
+          const logo = logoFor(h.club)
+          return (
+            <article key={h.title} className={`rw${h.featured ? ' ft' : ''}`} style={{ '--d': `${i * 0.08}s` }}>
+              <span className="y">{h.year.replace(/ /g, '')}</span>
+              <div>
+                <h3>{h.title}</h3>
+                <div className="cl">{h.club}</div>
+              </div>
+              <p>{h.detail}</p>
+              {logo ? <img src={logo} alt={`Escudo de ${h.club}`} loading="lazy" /> : <span />}
+            </article>
+          )
+        })}
+      </div>
     </Box>
   )
 }
 
-export default HonorsSection
+const sx = {
+  ...secSx,
+  bg: 'var(--bg2)',
+  '.ls': { borderTop: '1px solid var(--line)' },
+  '.rw': {
+    display: 'grid', gridTemplateColumns: '220px minmax(0,1.1fr) minmax(0,1fr) 64px', gap: '28px', alignItems: 'center',
+    p: '26px 0', borderBottom: '1px solid var(--line)', position: 'relative',
+    opacity: 0, transform: 'translateY(16px)',
+    transition: 'opacity .7s var(--ease) var(--d), transform .7s var(--ease) var(--d)',
+  },
+  '.rw.in': { opacity: 1, transform: 'none' },
+  '.rw .y': {
+    font: '400 64px/1 var(--disp)', color: 'transparent', WebkitTextStroke: '1.2px rgba(247,244,238,0.33)',
+    whiteSpace: 'nowrap', transition: '-webkit-text-stroke-color .3s',
+  },
+  '.rw h3': { font: '400 38px/1 var(--disp)', textTransform: 'uppercase', color: 'var(--ink)' },
+  '.rw .cl': { fontSize: '12px', fontWeight: 600, letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--acc2)', mt: '8px' },
+  '.rw p': { font: '400 15px/1.55 var(--body)', color: 'var(--gray)' },
+  '.rw img': { w: '56px', h: '56px', objectFit: 'contain', justifySelf: 'end' },
+  '.rw.ft::before': { content: '""', position: 'absolute', left: '-60px', top: 0, bottom: 0, w: '6px', bg: 'var(--acc)' },
+  '.rw.ft .y': { color: 'var(--acc2)', WebkitTextStroke: '0' },
+  '@media (hover:hover) and (pointer:fine)': { '.rw:not(.ft):hover .y': { WebkitTextStrokeColor: 'var(--acc2)' } },
+  '@media (prefers-reduced-motion: reduce)': { '.rw': { opacity: 1, transform: 'none', transition: 'none' } },
+  '@media (max-width: 900px)': {
+    '.rw': { gridTemplateColumns: '1fr 48px', gap: '8px 16px', p: '20px 0' },
+    '.rw .y': { fontSize: '44px', gridColumn: 1 },
+    '.rw img': { gridRow: 1, gridColumn: 2, w: '44px', h: '44px' },
+    '.rw > div, .rw p': { gridColumn: '1 / -1' },
+    '.rw h3': { fontSize: '30px' },
+    '.rw.ft::before': { left: '-20px', w: '4px' },
+  },
+}

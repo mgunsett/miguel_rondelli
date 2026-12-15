@@ -1,174 +1,162 @@
-import { useRef } from 'react'
-import { Box, Text, Flex, VStack, HStack, Image, IconButton } from '@chakra-ui/react'
-import { FiChevronLeft, FiChevronRight } from 'react-icons/fi'
-import useScrubReveal from '../hooks/useScrubReveal'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Box, Flex, Image, Text } from '@chakra-ui/react'
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa6'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { coachData } from '../data/coachData'
+import { dtVars } from '../styles/dtVars'
 
-function ClubBadge({ club, isActive }) {
-  const BADGE = '74px'
+gsap.registerPlugin(ScrollTrigger)
+
+// Trayectoria · Recorrido: la carrera en un encuadre grande, del club actual
+// (izquierda) al comienzo (derecha). Cada escudo es una parada sobre una línea
+// dorada, con una tarjeta de años, club, país, rol y logros. Se recorre con flechas,
+// arrastrando o deslizando; la regla de abajo marca los años.
+
+const GAP = 28
+const firstYear = (years = '') => parseInt(String(years).match(/\d{4}/)?.[0], 10)
+// "Vélez Sarsfield — Inferiores" → nombre "Vélez Sarsfield" y etiqueta "Inferiores"
+const splitName = (club) => {
+  const [name, extra] = club.split(/\s+—\s+/)
+  return { name, extra }
+}
+
+function CupIcon() {
   return (
-    <Flex
-      boxSize={BADGE}
-      borderRadius="full"
-      align="center"
-      justify="center"
-      position="relative"
-      zIndex={1}
-      bg="brand.carbon"
-      border="1px solid"
-      borderColor={isActive ? 'brand.rojo' : 'brand.dorado'}
-      boxShadow={isActive ? '0 0 0 4px rgba(196,30,42,0.35), 0 0 26px rgba(196,30,42,0.45)' : 'none'}
-      transition="border-color 0.35s, box-shadow 0.35s, transform 0.35s"
-      _groupHover={{
-        borderColor: 'brand.doradoLight',
-        transform: 'translateY(-4px)',
-        boxShadow: '0 0 0 4px rgba(217,182,39,0.28), 0 0 26px rgba(217,182,39,0.35)',
-      }}
-    >
-      {club.logo ? (
-        <Image
-          src={club.logo}
-          alt={`Escudo de ${club.club}`}
-          boxSize="46px"
-          objectFit="contain"
-          loading="lazy"
-          filter={isActive ? 'none' : 'saturate(0.85)'}
-          transition="filter 0.35s"
-        />
-      ) : (
-        <Text fontFamily="heading" fontSize="lg" color="brand.dorado" letterSpacing="0.06em">
-          {club.shortName}
-        </Text>
-      )}
-    </Flex>
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M7 4h10v5a5 5 0 01-10 0z" />
+      <path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 20h8" />
+    </svg>
   )
 }
 
-function CareerNode({ club, isFirst, isLast, isActive }) {
-  const NODE_W = { base: '190px', md: '230px' }
-  const isFormativas = club.stage === 'formativas'
+const chip = {
+  fontFamily: 'mono', fontWeight: 700, fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase',
+  px: '10px', py: '6px', borderRadius: 'full',
+}
 
+function Stop({ item, current }) {
+  const { name, extra } = splitName(item.club)
+  const tags = [item.country, extra || item.role].filter(Boolean)
+  const r = item.record
   return (
-    <Box w={NODE_W} flexShrink={0} scrollSnapAlign="center" position="relative" pt={8}>
-      {/* Riel + nodo del escudo */}
-      <Flex h="74px" align="center" justify="center" position="relative">
-        <Box
-          position="absolute"
-          top="50%"
-          left={isFirst ? '50%' : 0}
-          right={isLast ? '50%' : 0}
-          h="1px"
-          bg="brand.dorado"
-          opacity={isFormativas ? 0.4 : 1}
-          transform="translateY(-50%)"
-        />
-        {isFirst && (
-          <Box
-            position="absolute"
-            top="50%"
-            left="50%"
-            right={0}
-            h="1px"
-            bgGradient="linear(to-r, brand.rojo, transparent)"
-            transform="translateY(-50%)"
-          />
-        )}
-        <ClubBadge club={club} isActive={isActive} />
+    <Box
+      as="article"
+      data-stop
+      position="relative"
+      flex="none"
+      w={{ base: 'min(80vw, 320px)', md: 'clamp(300px, 26vw, 380px)' }}
+      display="flex"
+      flexDirection="column"
+      alignItems="center"
+      sx={{
+        scrollSnapAlign: 'start',
+        '@media (hover:hover) and (pointer:fine)': {
+          '&:hover [data-card]': { transform: 'translateY(-6px)', borderColor: 'rgba(247,244,238,0.25)' },
+          '&:hover [data-node]': { transform: 'translateY(-4px)', borderColor: 'brand.rojo' },
+          '&:hover [data-ghost]': { opacity: 0.13, transform: 'scale(1.04) rotate(-3deg)' },
+        },
+      }}
+    >
+      {/* Parada: el escudo sobre la línea */}
+      <Flex
+        data-node
+        position="relative"
+        zIndex={1}
+        w={{ base: '92px', md: '112px' }}
+        h={{ base: '92px', md: '112px' }}
+        borderRadius="full"
+        align="center"
+        justify="center"
+        bg="brand.negro"
+        border={current ? '2px solid' : '1px solid'}
+        borderColor={current ? 'brand.dorado' : 'rgba(196,30,42,0.45)'}
+        boxShadow={
+          current
+            ? '0 0 0 10px #0B0A0B, 0 0 0 11px rgba(217,182,39,0.3), 0 0 40px rgba(217,182,39,0.25)'
+            : '0 0 0 10px #0B0A0B, 0 10px 24px rgba(0,0,0,0.5)'
+        }
+        transition="transform .4s cubic-bezier(0.23,1,0.32,1), border-color .3s"
+      >
+        <Image src={item.logo} alt={`Escudo de ${name}`} w="62%" h="62%" objectFit="contain" draggable={false} />
       </Flex>
 
       {/* Tarjeta */}
       <Box
-        mt={5}
-        mx={2}
-        px={4}
-        pt={5}
-        pb={6}
-        bg="brand.carbon"
-        border="1px solid"
-        borderColor={isFormativas ? 'brand.linea' : 'brand.amberLight'}
-        borderRadius="lg"
-        textAlign="center"
+        data-card
         position="relative"
-        transition="border-color 0.35s, transform 0.35s, background 0.35s"
-        _before={{
-          content: '""', position: 'absolute', top: 0, left: '50%',
-          transform: 'translateX(-50%)',
-          w: isActive ? '40px' : '0', h: '2px', bg: 'brand.rojo', borderRadius: 'full',
-          transition: 'width 0.35s',
-        }}
-        _groupHover={{
-          transform: 'translateY(-4px)',
-          bg: 'brand.doradoAlpha',
-          _before: { width: '40px' },
-        }}
+        mt="28px"
+        w="100%"
+        minH={{ base: '340px', md: '380px' }}
+        borderRadius="18px"
+        border="1px solid"
+        borderColor={current ? 'rgba(217,182,39,0.4)' : 'rgba(247,244,238,0.12)'}
+        bg={current ? 'linear-gradient(180deg,#1f1a10,#120f10 70%)' : 'linear-gradient(180deg,#1C181A,#121012)'}
+        p={{ base: '24px 22px', md: '30px 28px' }}
+        overflow="hidden"
+        display="flex"
+        flexDirection="column"
+        transition="transform .4s cubic-bezier(0.23,1,0.32,1), border-color .3s"
+        sx={{ '&::before': { content: '""', position: 'absolute', left: '50%', top: '-29px', w: '1px', h: '28px', bg: 'rgba(247,244,238,0.15)' } }}
       >
-        <Text fontFamily="mono" fontSize="10px"
-          color={isActive ? 'brand.rec' : 'brand.bone'}
-          textTransform="uppercase" letterSpacing="0.2em">
-          {club.years}
+        <Image
+          data-ghost
+          src={item.logo}
+          alt=""
+          aria-hidden="true"
+          position="absolute"
+          right="-18%"
+          bottom="-16%"
+          w="78%"
+          opacity={current ? 0.1 : 0.07}
+          filter="grayscale(1) brightness(1.6)"
+          pointerEvents="none"
+          draggable={false}
+          transition="opacity .4s, transform .6s cubic-bezier(0.23,1,0.32,1)"
+        />
+        <Text position="relative" fontFamily="heading" fontSize={{ base: '36px', md: 'clamp(36px, 3vw, 48px)' }} lineHeight={0.9} letterSpacing="0.01em" color={current ? 'brand.dorado' : 'brand.rojoLight'}>
+          {item.years}
         </Text>
-        <Text fontFamily="heading" fontSize="xl" color="brand.bone" lineHeight={1.05} mt={1}>
-          {club.club}
+        <Text as="h3" position="relative" mt="14px" fontFamily="heading" fontWeight={400} fontSize={{ base: '32px', md: 'clamp(32px, 2.6vw, 42px)' }} lineHeight={0.95} letterSpacing="0.01em" color="brand.bone">
+          {name}
         </Text>
-        <Text fontFamily="mono" fontSize="10px" color="brand.gray"
-          textTransform="uppercase" letterSpacing="0.18em" mt={1}>
-          {club.country} 
-        </Text>
-
-        {/* Récord del ciclo (solo primera división) */}
-        {club.record && (
-          <HStack justify="center" spacing={4} mt={3} pt={3}
-            borderTop="1px solid" borderColor="brand.linea">
-            <Box>
-              <Text fontFamily="heading" fontSize="lg" color="brand.dorado" lineHeight={1}>
-                {club.record.pj}
-              </Text>
-              <Text fontFamily="mono" fontSize="8px" color="brand.gray"
-                textTransform="uppercase" letterSpacing="0.15em">
-                Partidos
-              </Text>
-            </Box>
-            <Box w="1px" h="24px" bg="brand.linea" />
-            <Box>
-              <Text fontFamily="heading" fontSize="lg" color="brand.dorado" lineHeight={1}>
-                {club.record.pg}
-              </Text>
-              <Text fontFamily="mono" fontSize="8px" color="brand.gray"
-                textTransform="uppercase" letterSpacing="0.15em">
-                PG
-              </Text>
-            </Box>
-            <Box>
-              <Text fontFamily="heading" fontSize="lg" color="brand.dorado" lineHeight={1}>
-                {club.record.pp}
-              </Text>
-              <Text fontFamily="mono" fontSize="8px" color="brand.gray"
-                textTransform="uppercase" letterSpacing="0.15em">
-                PP
-              </Text>
-            </Box>
-            <Box>
-              <Text fontFamily="heading" fontSize="lg" color="brand.dorado" lineHeight={1}>
-                {club.record.pe}
-              </Text>
-              <Text fontFamily="mono" fontSize="8px" color="brand.gray"
-                textTransform="uppercase" letterSpacing="0.15em">
-                PE
-              </Text>
-            </Box>
-          </HStack>
-        )}
-
-        {club.highlights.length > 0 && (
-          <VStack spacing={1.5} mt={3} alignItems="start" pt={3} borderTop="1px solid" borderColor="brand.linea">
-            {club.highlights.map((h) => (
-              <Text key={h} fontFamily="mono" fontSize="9px"
-                color={isFormativas ? 'brand.gray' : 'brand.doradoLight'}
-                letterSpacing="0.12em" lineHeight={1.5}>
-                {isFormativas ? h : `✔ ${h}`}
-              </Text>
+        <Flex position="relative" wrap="wrap" gap={2} mt="18px">
+          {current && <Text {...chip} bg="brand.dorado" color="brand.negro">Actual</Text>}
+          {tags.map((t, i) => (
+            <Text
+              key={t}
+              {...chip}
+              border="1px solid"
+              borderColor={i ? 'rgba(196,30,42,0.5)' : 'rgba(247,244,238,0.15)'}
+              bg={i ? 'rgba(196,30,42,0.14)' : 'transparent'}
+              color={i ? 'brand.bone' : 'brand.gray'}
+            >
+              {t}
+            </Text>
+          ))}
+        </Flex>
+        {r && (
+          <Flex position="relative" mt="22px" gap={5} fontFamily="mono" color="brand.gray">
+            {[[r.pj, 'PJ'], [r.pg, 'PG'], [r.pe, 'PE'], [r.pp, 'PP']].map(([v, l]) => (
+              <Box key={l}>
+                <Text fontFamily="heading" fontSize="30px" lineHeight={1} color={l === 'PG' ? 'brand.dorado' : 'brand.bone'}>{v}</Text>
+                <Text fontSize="11px" fontWeight={700} letterSpacing="0.2em">{l}</Text>
+              </Box>
             ))}
-          </VStack>
+          </Flex>
+        )}
+        {item.highlights?.length > 0 && (
+          <Flex position="relative" mt="auto" pt="22px" borderTop="1px solid rgba(247,244,238,0.1)" align="center" gap={3} color="brand.dorado">
+            <Box flex="none"><CupIcon /></Box>
+            <Box>
+              <Text fontFamily="mono" fontWeight={700} fontSize="12px" letterSpacing="0.22em" textTransform="uppercase" color="brand.dorado">
+                Logros
+              </Text>
+              <Text fontFamily="mono" fontWeight={600} fontSize="16px" lineHeight={1.3} letterSpacing="0.03em" color="brand.bone">
+                {item.highlights.join(' · ')}
+              </Text>
+            </Box>
+          </Flex>
         )}
       </Box>
     </Box>
@@ -176,123 +164,198 @@ function CareerNode({ club, isFirst, isLast, isActive }) {
 }
 
 export function CareerSection() {
-  const sectionRef = useRef(null)
-  const titleRef   = useRef(null)
-  const scrollRef  = useRef(null)
-  const drag = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false })
+  const career = coachData.career
+  const railRef = useRef(null)
+  const rowRef = useRef(null)
+  const [edges, setEdges] = useState({ left: false, right: true })
+  const [bar, setBar] = useState({ w: 30, x: 0 })
+  const [ticks, setTicks] = useState([])
+  const [rowW, setRowW] = useState(0)
 
-  useScrubReveal(sectionRef, {
-    elements: [{ ref: titleRef, fromVars: { y: 50, opacity: 0 }, vars: { y: 0, opacity: 1 } }],
-    start: 'top 80%',
-    end:   'top 40%',
-  })
+  const clubs = new Set(career.map((c) => splitName(c.club).name)).size
+  const countries = new Set(career.map((c) => c.country)).size
+  const dtClubs = career.filter((c) => c.stage === 'primera').length
+  const since = Math.min(...career.map((c) => firstYear(c.years)).filter(Number.isFinite))
 
-  const scrollByDir = (dir) => {
-    scrollRef.current?.scrollBy({ left: dir * 300, behavior: 'smooth' })
-  }
-
-  const onDown = (e) => {
-    const el = scrollRef.current
+  const update = useCallback(() => {
+    const el = railRef.current
     if (!el) return
-    drag.current.active = true
-    drag.current.moved = false
-    drag.current.startX = (e.pageX ?? e.touches?.[0]?.pageX) - el.offsetLeft
-    drag.current.scrollLeft = el.scrollLeft
-    el.style.cursor = 'grabbing'
-  }
-  const onMove = (e) => {
-    const el = scrollRef.current
-    if (!drag.current.active || !el) return
-    const x = (e.pageX ?? e.touches?.[0]?.pageX) - el.offsetLeft
-    const delta = (x - drag.current.startX) * 1.15
-    if (Math.abs(delta) > 4) drag.current.moved = true
-    el.scrollLeft = drag.current.scrollLeft - delta
-  }
-  const onUp = () => {
-    drag.current.active = false
-    if (scrollRef.current) scrollRef.current.style.cursor = 'grab'
+    const max = el.scrollWidth - el.clientWidth
+    const f = max > 0 ? el.scrollLeft / max : 0
+    const w = el.clientWidth / el.scrollWidth
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft < max - 4 })
+    setBar({ w: w * 100, x: f * (1 / w - 1) * 100 })
+  }, [])
+
+  // Regla de años: un año debajo de cada parada
+  const measure = useCallback(() => {
+    const stops = rowRef.current?.querySelectorAll('[data-stop]') || []
+    setRowW(rowRef.current?.scrollWidth || 0)
+    setTicks([...stops].map((s, i) => ({ left: s.offsetLeft + s.offsetWidth / 2, year: firstYear(career[i].years) })))
+    update()
+  }, [career, update])
+
+  useLayoutEffect(() => { measure() }, [measure])
+
+  useEffect(() => {
+    const el = railRef.current
+    if (!el) return
+    el.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', measure)
+    // Arrastrar con el mouse (en touch el scroll es nativo)
+    let down = false; let x0 = 0; let s0 = 0; let moved = false
+    const onDown = (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; s0 = el.scrollLeft }
+    const onMove = (e) => {
+      if (!down) return
+      if (Math.abs(e.clientX - x0) > 4) { moved = true; el.style.scrollSnapType = 'none'; el.style.cursor = 'grabbing' }
+      el.scrollLeft = s0 - (e.clientX - x0)
+    }
+    const onUp = () => { if (!down) return; down = false; el.style.scrollSnapType = ''; el.style.cursor = '' }
+    const onClick = (e) => { if (moved) { e.preventDefault(); e.stopPropagation() } }
+    el.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    el.addEventListener('click', onClick, true)
+    return () => {
+      el.removeEventListener('scroll', update)
+      window.removeEventListener('resize', measure)
+      el.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      el.removeEventListener('click', onClick, true)
+    }
+  }, [update, measure])
+
+  // Entrada: la línea se dibuja y las paradas suben en orden
+  useEffect(() => {
+    const row = rowRef.current
+    if (!row || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 80%', once: true } })
+      tl.from('[data-line]', { scaleX: 0, transformOrigin: 'left center', duration: 1.6, ease: 'power2.inOut' })
+      tl.from('[data-stop]', { y: 26, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.09 }, 0.2)
+    }, row)
+    return () => ctx.revert()
+  }, [])
+
+  // Avanza de a una tarjeta con scrollTo (nunca scrollIntoView, que mueve la página)
+  const scrollStep = (dir) => {
+    const el = railRef.current
+    const stop = rowRef.current?.querySelector('[data-stop]')
+    if (!el || !stop) return
+    el.scrollTo({ left: el.scrollLeft + dir * (stop.offsetWidth + GAP), behavior: 'smooth' })
   }
 
-  const arrowProps = {
-    variant: 'unstyled',
-    minW: '38px',
-    h: '38px',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 'full',
-    border: '1px solid',
-    borderColor: 'brand.dorado',
-    color: 'brand.bone',
-    transition: 'all 0.25s',
-    _hover: { bg: 'brand.doradoAlpha', color: 'brand.dorado' },
-    _active: { transform: 'scale(0.92)' },
-  }
+  const summary = [
+    [clubs, 'Clubes'],
+    [dtClubs, 'Como DT'],
+    [countries, 'Países'],
+    ...(Number.isFinite(since) ? [[since, 'Desde', true]] : []),
+  ]
 
   return (
     <Box
       as="section"
       id="trayectoria"
-      ref={sectionRef}
+      position="relative"
       bg="brand.negro"
-      py={{ base: 16, lg: 20 }}
-      px={{ base: 5, lg: 10 }}
+      px={{ base: '20px', md: '60px' }}
+      py={{ base: '64px', md: '96px' }}
+      overflow="clip"
+      sx={dtVars}
     >
-      <Box maxW="1400px" mx="auto">
-        <Flex align="flex-end" justify="space-between" mb={7}>
-          <Box ref={titleRef}>
-            <Text fontFamily="mono" fontSize="10px" color="brand.boneWarm"
-              textTransform="uppercase" letterSpacing="widest">
-              Trayectoria
-            </Text>
-            <Text as="h2" fontFamily="heading" fontSize={{ base: '5xl', lg: '6xl' }}
-              color="brand.dorado" lineHeight={1}>
-              Clubes
-            </Text>
-          </Box>
-          <HStack spacing={2}>
-            <IconButton aria-label="Anterior" icon={<FiChevronLeft size={18} />}
-              onClick={() => scrollByDir(-1)} {...arrowProps} />
-            <IconButton aria-label="Siguiente" icon={<FiChevronRight size={18} />}
-              onClick={() => scrollByDir(1)} {...arrowProps} />
-          </HStack>
-        </Flex>
-
-        <Box
-          ref={scrollRef}
-          overflowX="auto"
-          cursor="grab"
-          pb={6}
-          sx={{
-            scrollSnapType: 'x mandatory',
-            scrollbarWidth: 'none',
-            '&::-webkit-scrollbar': { display: 'none' },
-          }}
-          onMouseDown={onDown}
-          onMouseMove={onMove}
-          onMouseUp={onUp}
-          onMouseLeave={onUp}
-          onTouchStart={onDown}
-          onTouchMove={onMove}
-          onTouchEnd={onUp}
-          onClickCapture={(e) => { if (drag.current.moved) { e.preventDefault(); e.stopPropagation() } }}
-        >
-          <HStack spacing={0} align="stretch" w="max-content" px={1}>
-            {coachData.career.map((club, i) => (
-              <Box key={club.club} role="group">
-                <CareerNode
-                  club={club}
-                  isFirst={i === 0}
-                  isLast={i === coachData.career.length - 1}
-                  isActive={i === 0}
-                />
+      {/* Encabezado: título, totales y flechas */}
+      <Flex direction={{ base: 'column', md: 'row' }} justify="space-between" align={{ base: 'flex-start', md: 'flex-end' }} gap={6} mb={{ base: 7, md: 10 }}>
+        <Box>
+          <Text fontFamily="mono" fontWeight={700} fontSize="11px" letterSpacing="0.28em" textTransform="uppercase" color="brand.dorado">
+            Recorrido · {career.length} etapas
+          </Text>
+          <Text as="h2" fontFamily="heading" fontWeight={400} fontSize="clamp(44px,5.4vw,84px)" lineHeight={0.9} letterSpacing="0.02em" textTransform="uppercase" color="brand.bone" mt="8px">
+            Trayectoria
+          </Text>
+        </Box>
+        <Flex w={{ base: '100%', md: 'auto' }} justify="space-between" align="flex-end" gap={{ base: 4, md: 10 }}>
+          <Flex gap={{ base: 4, md: 7 }}>
+            {summary.map(([n, l, gold]) => (
+              <Box key={l}>
+                <Text fontFamily="heading" fontSize={{ base: '32px', md: '44px' }} lineHeight={0.9} color={gold ? 'brand.dorado' : 'brand.bone'} mb={1}>
+                  {n}
+                </Text>
+                <Text fontFamily="mono" fontWeight={700} fontSize={{ base: '10px', md: '13px' }} letterSpacing="0.2em" textTransform="uppercase" color="brand.gray">
+                  {l}
+                </Text>
               </Box>
             ))}
-          </HStack>
+          </Flex>
+          <Flex gap={2}>
+            {[
+              { dir: -1, Icon: FaChevronLeft, on: edges.left, label: 'Etapas más recientes' },
+              { dir: 1, Icon: FaChevronRight, on: edges.right, label: 'Etapas anteriores' },
+            ].map(({ dir, Icon, on, label }) => (
+              <Box
+                key={label}
+                as="button"
+                type="button"
+                aria-label={label}
+                onClick={() => scrollStep(dir)}
+                disabled={!on}
+                w={{ base: '44px', md: '52px' }}
+                h={{ base: '44px', md: '52px' }}
+                borderRadius="full"
+                border="1px solid rgba(247,244,238,0.2)"
+                display="grid"
+                placeItems="center"
+                color="brand.bone"
+                opacity={on ? 1 : 0.3}
+                cursor={on ? 'pointer' : 'default'}
+                transition="transform .16s ease-out, background .2s, border-color .2s"
+                _active={{ transform: on ? 'scale(0.94)' : 'none' }}
+                _focusVisible={{ outline: '2px solid', outlineColor: 'brand.dorado', outlineOffset: '2px' }}
+                sx={{ '@media (hover:hover) and (pointer:fine)': { '&:not(:disabled):hover': { bg: 'brand.rojo', borderColor: 'brand.rojo' } } }}
+              >
+                <Icon size={14} />
+              </Box>
+            ))}
+          </Flex>
+        </Flex>
+      </Flex>
+
+      {/* Carril */}
+      <Box
+        ref={railRef}
+        overflowX="auto"
+        mx={{ base: '-20px', md: '-60px' }}
+        px={{ base: '20px', md: '60px' }}
+        cursor="grab"
+        sx={{
+          scrollSnapType: 'x mandatory',
+          scrollPaddingInline: { base: '20px', md: '60px' },
+          scrollbarWidth: 'none',
+          '&::-webkit-scrollbar': { display: 'none' },
+        }}
+      >
+        <Flex ref={rowRef} position="relative" gap={`${GAP}px`} w="max-content" pb="10px">
+          <Box position="absolute" left={0} right={0} top={{ base: '46px', md: '56px' }} h="2px" bg="rgba(247,244,238,0.12)">
+            <Box data-line position="absolute" inset={0} bg="linear-gradient(90deg, #D9B627 0%, #C41E2A 100%)" />
+          </Box>
+          {career.map((item, i) => (
+            <Stop key={`${item.club}-${item.years}`} item={item} current={i === 0} />
+          ))}
+        </Flex>
+        <Box display={{ base: 'none', md: 'block' }} position="relative" mt="34px" h="44px" w={rowW ? `${rowW}px` : 'auto'}>
+          {ticks.map((t, i) => (
+            <Flex key={i} position="absolute" top={0} left={`${t.left}px`} transform="translateX(-50%)" direction="column" align="center" fontFamily="mono" fontWeight={700} fontSize="12px" letterSpacing="0.14em" color="brand.gray">
+              <Box w="1px" h="10px" bg="rgba(247,244,238,0.2)" mb="6px" />
+              {t.year}
+            </Flex>
+          ))}
         </Box>
+      </Box>
+
+      {/* Avance del carril */}
+      <Box h="2px" borderRadius="2px" bg="rgba(247,244,238,0.1)" mt="6px" overflow="hidden">
+        <Box h="100%" w={`${bar.w}%`} bg="brand.bone" transform={`translateX(${bar.x}%)`} transition="transform .15s linear" />
       </Box>
     </Box>
   )
 }
-
-export default CareerSection

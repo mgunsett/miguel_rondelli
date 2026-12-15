@@ -1,268 +1,142 @@
-import { useState, useRef } from 'react'
-import { Box, Grid, GridItem, Text, Flex, VStack, IconButton } from '@chakra-ui/react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { FaFutbol } from 'react-icons/fa'
-import { FiTarget, FiGrid, FiLayers, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
-import useScrubReveal from '../hooks/useScrubReveal'
+import { useEffect, useRef, useState } from 'react'
+import { Box } from '@chakra-ui/react'
 import { coachData } from '../data/coachData'
-import TacticalBoard from '../components/Tactical/TacticalBoard'
+import { secSx } from '../styles/dtVars'
+import TacticBoard, { boardSx } from '../components/Tactical/TacticBoard'
 
-const CONCEPT_ICONS = {
-  posesion:   FaFutbol,
-  presion:    FiTarget,
-  estructura: FiGrid,
-  linea343:   FiLayers,
-}
-
-function ConceptCard({ concept, isActive, onSelect }) {
-  const Icon = CONCEPT_ICONS[concept.id] ?? FaFutbol
-  return (
-    <Box
-      as="button"
-      type="button"
-      onClick={onSelect}
-      textAlign="left"
-      w="100%"
-      bg={isActive ? 'brand.doradoAlpha' : 'transparent'}
-      border="1px solid"
-      borderColor={isActive ? 'brand.dorado' : 'brand.linea'}
-      borderLeftWidth="4px"
-      borderLeftColor={isActive ? 'brand.rojo' : 'brand.humo'}
-      borderRadius="10px"
-      p={{ base: 4, md: 5 }}
-      transition="border-color 0.3s, background 0.3s, transform 0.3s"
-      _hover={{ borderColor: 'brand.dorado', transform: 'translateX(4px)' }}
-      aria-pressed={isActive}
-    >
-      <Flex align="center" gap={3} mb={2}>
-        <Box as={Icon} fontSize="18px" color={isActive ? 'brand.dorado' : 'brand.gray'}
-          transition="color 0.3s" />
-        <Text fontFamily="heading" fontSize={{ base: 'xl', md: '2xl' }}
-          color={isActive ? 'brand.bone' : 'brand.gray'} lineHeight={1} transition="color 0.3s">
-          {concept.title}
-        </Text>
-      </Flex>
-      <Text fontFamily="mono" fontSize="10px" color="brand.rojoLight"
-        textTransform="uppercase" letterSpacing="0.2em" mb={isActive ? 2 : 0}>
-        {concept.tag}
-      </Text>
-      {isActive && (
-        <Text fontFamily="body" fontSize={{ base: 'xs', md: 'sm' }} color="brand.gray" lineHeight={1.6}>
-          {concept.text}
-        </Text>
-      )}
-    </Box>
-  )
-}
-
-const MotionFlex = motion(Flex)
-
-function ConceptSlider({ concepts, active, onChange }) {
-  const [dir, setDir] = useState(1)
-  const touchX = useRef(null)
-  const reduceMotion = useReducedMotion()
-  const concept = concepts[active]
-  const Icon = CONCEPT_ICONS[concept.id] ?? FaFutbol
-
-  const go = (delta) => {
-    setDir(delta)
-    onChange((active + delta + concepts.length) % concepts.length)
-  }
-
-  return (
-    <Box>
-      <Flex align="center" gap={1}>
-        <IconButton
-          aria-label="Concepto anterior"
-          icon={<FiChevronLeft />}
-          onClick={() => go(-1)}
-          variant="ghost"
-          isRound
-          fontSize="24px"
-          color="brand.gray"
-          _hover={{ color: 'brand.dorado', bg: 'transparent' }}
-          _active={{ bg: 'transparent' }}
-          flexShrink={0}
-        />
-        {/* Concepto activo centrado — cambia con flechas o deslizando */}
-        <Box
-          flex={1}
-          minW={0}
-          overflow="hidden"
-          onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
-          onTouchEnd={(e) => {
-            if (touchX.current === null) return
-            const dx = e.changedTouches[0].clientX - touchX.current
-            touchX.current = null
-            if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
-          }}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <MotionFlex
-              key={concept.id}
-              initial={reduceMotion ? false : { x: dir * 48, opacity: 0 }}
-              animate={{ x: 0, opacity: 1, transition: { duration: 0.25, ease: 'easeOut' } }}
-              exit={reduceMotion ? undefined
-                : { x: dir * -48, opacity: 0, transition: { duration: 0.18, ease: 'easeIn' } }}
-              align="center"
-              justify="center"
-              gap={2}
-              px={3}
-              py={2}
-              bg="brand.doradoAlpha"
-              border="1px solid"
-              borderColor="brand.dorado"
-              borderRadius="full"
-            >
-              <Box as={Icon} fontSize="14px" color="brand.dorado" flexShrink={0} />
-              <Text fontFamily="heading" fontSize={{ base: 'sm', sm: 'md' }} whiteSpace="nowrap"
-                lineHeight={1} color="brand.bone">
-                {concept.title}
-              </Text>
-            </MotionFlex>
-          </AnimatePresence>
-        </Box>
-        <IconButton
-          aria-label="Concepto siguiente"
-          icon={<FiChevronRight />}
-          onClick={() => go(1)}
-          variant="ghost"
-          isRound
-          fontSize="24px"
-          color="brand.gray"
-          _hover={{ color: 'brand.dorado', bg: 'transparent' }}
-          _active={{ bg: 'transparent' }}
-          flexShrink={0}
-        />
-      </Flex>
-      {/* Indicador de posición */}
-      <Flex justify="center" gap={2} mt={3}>
-        {concepts.map((c, i) => (
-          <Box
-            key={c.id}
-            as="button"
-            type="button"
-            onClick={() => { setDir(i > active ? 1 : -1); onChange(i) }}
-            w={i === active ? '18px' : '6px'}
-            h="6px"
-            borderRadius="full"
-            bg={i === active ? 'brand.dorado' : 'brand.humo'}
-            transition="width 0.3s, background 0.3s"
-            aria-label={`Ver ${c.title}`}
-          />
-        ))}
-      </Flex>
-    </Box>
-  )
-}
+// Filosofía · Pizarra con pestañas: las ideas de juego en una lista (pestañas) y una
+// pizarra grande que se redibuja con cada idea, con el dato que la respalda.
+const IDEAS = coachData.philosophy
 
 export function PhilosophySection() {
   const [active, setActive] = useState(0)
-  const sectionRef = useRef(null)
-  const titleRef   = useRef(null)
-  const boardRef   = useRef(null)
-  const concepts   = coachData.philosophy
-  const current    = concepts[active]
+  const [seen, setSeen] = useState(false)
+  const boardRef = useRef(null)
+  const tabsRef = useRef([])
+  const idea = IDEAS[active]
 
-  useScrubReveal(sectionRef, {
-    elements: [
-      { ref: titleRef, fromVars: { y: 50, opacity: 0 }, vars: { y: 0, opacity: 1 } },
-      { ref: boardRef, fromVars: { y: 40, opacity: 0 }, vars: { y: 0, opacity: 1 } },
-    ],
-    start: 'top 80%',
-    end:   'top 40%',
-  })
+  // La pizarra se dibuja la primera vez que entra en pantalla
+  useEffect(() => {
+    const el = boardRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setSeen(true); io.disconnect() }
+    }, { threshold: 0.25 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  // Cada cambio de idea vuelve a dibujar las piezas
+  useEffect(() => {
+    const el = boardRef.current
+    if (!el || !seen) return
+    el.classList.remove('in')
+    let r2
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => el.classList.add('in')) })
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2) }
+  }, [active, seen])
+
+  const onKey = (e) => {
+    const n = IDEAS.length
+    let next
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (active + 1) % n
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (active - 1 + n) % n
+    else return
+    e.preventDefault()
+    setActive(next)
+    tabsRef.current[next]?.focus()
+  }
 
   return (
-    <Box
-      as="section"
-      id="filosofia"
-      ref={sectionRef}
-      bg="brand.negro"
-      pt={{ base: 16, lg: 20 }}
-      pb={{ base: 16, lg: 20 }}
-      px={{ base: 5, lg: 10 }}
-      borderTopLeftRadius={{ base: '14px', lg: '22px' }}
-      borderTopRightRadius={{ base: '14px', lg: '22px' }}
-      boxShadow="0 -24px 80px rgba(0,0,0,0.65)"
-    >
-      <Box maxW="1400px" mx="auto">
-        <Box ref={titleRef} mb={{ base: 8, lg: 12 }}>
-          <Text fontFamily="mono" fontSize="10px" color="brand.boneWarm"
-            textTransform="uppercase" letterSpacing="widest">
-            Modelo de juego
-          </Text>
-          <Text as="h2" fontFamily="heading" fontSize={{ base: '5xl', lg: '6xl' }}
-            color="brand.dorado" lineHeight={1}>
-            Tácticas
-          </Text>
-        </Box>
-
-        <Grid templateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap={{ base: 5, lg: 0 }}
-          alignItems="start">
-          {/* Selector: slider con flechas en mobile, cards en desktop */}
-          <GridItem order={{ base: 1, lg: 1 }} minW={0}>
-            <Box display={{ base: 'block', lg: 'none' }}>
-              <ConceptSlider concepts={concepts} active={active} onChange={setActive} />
-            </Box>
-            <VStack display={{ base: 'none', lg: 'flex' }} spacing={3} align="stretch">
-              {concepts.map((concept, i) => (
-                <ConceptCard
-                  key={concept.id}
-                  concept={concept}
-                  isActive={i === active}
-                  onSelect={() => setActive(i)}
-                />
-              ))}
-            </VStack>
-          </GridItem>
-
-          {/* Pizarra táctica */}
-          <GridItem order={{ base: 2, lg: 2 }} minW={0}>
-            <Flex ref={boardRef} direction="column" align="center" gap={4}>
-              <Box
-                w={{ base: '78%', md: '60%' }}
-                display="flex"
-                justifyContent="center"
-                bg="brand.carbon"
-                border="1px solid"
-                borderColor="brand.linea"
-                borderRadius="16px"
-                p={{ base: 4, md: 2 }}
-                position="relative"
-                
+    <Box as="section" id="filosofia" sx={sx}>
+      <div className="sh">
+        <div className="k">Idea de juego</div>
+        <h2>Filosofía</h2>
+      </div>
+      <div className="wrap">
+        <div>
+          <div className="tl" role="tablist" aria-label="Ideas de juego" onKeyDown={onKey}>
+            {IDEAS.map((p, i) => (
+              <button
+                key={p.id}
+                ref={(el) => { tabsRef.current[i] = el }}
+                type="button"
+                className="tb"
+                role="tab"
+                id={`filo-tab-${i}`}
+                aria-controls="filo-panel"
+                aria-selected={i === active}
+                tabIndex={i === active ? 0 : -1}
+                onClick={() => setActive(i)}
               >
-                <TacticalBoard mode={current.board} />
-              </Box>
-              <Flex align="center" gap={3}>
-                <Text fontFamily="heading" fontSize="2xl" color="brand.dorado" lineHeight={1}>
-                  {current.formation ?? coachData.formation}
-                </Text>
-                <Box w="1px" h="20px" bg="brand.linea" />
-                <Text fontFamily="mono" fontSize="11px" color="brand.gray"
-                  textTransform="uppercase" letterSpacing="0.2em">
-                  {current.tag}
-                </Text>
-              </Flex>
-              {/* Descripción del concepto activo (en desktop vive dentro de la card) */}
-              <Text
-                key={current.id}
-                display={{ base: 'block', lg: 'none' }}
-                fontFamily="body"
-                fontSize="sm"
-                color="brand.gray"
-                lineHeight={1.7}
-                textAlign="center"
-                maxW="420px"
-              >
-                {current.text}
-              </Text>
-            </Flex>
-          </GridItem>
-        </Grid>
-      </Box>
+                <span className="n">{String(i + 1).padStart(2, '0')}</span>
+                <b>{p.title}</b>
+                <i>{p.tag}</i>
+              </button>
+            ))}
+          </div>
+          <div className="txt" id="filo-panel" role="tabpanel" aria-labelledby={`filo-tab-${active}`}>
+            <div className="fade" key={idea.id}>
+              <p>{idea.text}</p>
+              {idea.kpi && (
+                <div className="kpi"><b>{idea.kpi}</b><span>{idea.kpiLabel}</span></div>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="pz anim" ref={boardRef}>
+          <div className="hd">
+            <span>Pizarra · {idea.tag}</span>
+            <b>{String(active + 1).padStart(2, '0')} / {String(IDEAS.length).padStart(2, '0')}</b>
+          </div>
+          <TacticBoard type={idea.board} />
+        </div>
+      </div>
     </Box>
   )
 }
 
-export default PhilosophySection
+const sx = {
+  ...secSx,
+  ...boardSx,
+  '@keyframes filoIn': { from: { opacity: 0, transform: 'translateY(14px)' }, to: { opacity: 1, transform: 'none' } },
+  '.wrap': { display: 'grid', gridTemplateColumns: 'minmax(0,5fr) minmax(0,7fr)', gap: '56px', alignItems: 'center' },
+  '.tl': { display: 'flex', flexDirection: 'column', borderTop: '1px solid var(--line)' },
+  '.tb': {
+    display: 'grid', gridTemplateColumns: '44px 1fr auto', gap: '14px', alignItems: 'center', textAlign: 'left',
+    p: '20px 4px', borderBottom: '1px solid var(--line)', color: 'var(--gray)', transition: 'color .3s var(--ease)',
+  },
+  '.tb:focus-visible': { outline: '2px solid var(--acc2)', outlineOffset: '2px' },
+  '.tb .n': { font: '400 26px/1 var(--disp)', color: 'inherit' },
+  '.tb b': { font: '600 15px/1.2 var(--cond)', letterSpacing: '.14em', textTransform: 'uppercase' },
+  '.tb i': {
+    fontStyle: 'normal', fontSize: '11px', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--acc2)',
+    opacity: 0, transform: 'translateX(-8px)', transition: 'opacity .3s var(--ease), transform .3s var(--ease)',
+  },
+  '.tb[aria-selected=true]': { color: 'var(--ink)' },
+  '.tb[aria-selected=true] .n': { color: 'var(--acc)' },
+  '.tb[aria-selected=true] i': { opacity: 1, transform: 'none' },
+  '@media (hover:hover) and (pointer:fine)': { '.tb:hover': { color: 'var(--ink)' } },
+  '.txt': { mt: '28px', minH: '120px' },
+  '.txt p': { font: '400 17px/1.6 var(--body)', color: '#d9d3cc', maxW: '46ch' },
+  '.kpi': { display: 'flex', alignItems: 'baseline', gap: '12px', mt: '20px' },
+  '.kpi b': { font: '400 56px/1 var(--disp)', color: 'var(--acc2)' },
+  '.kpi span': { fontSize: '12px', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--gray)' },
+  '.pz': {
+    position: 'relative', bg: 'radial-gradient(120% 90% at 50% 40%,#1c181a,#0e0c0d)',
+    border: '1px solid var(--line)', borderRadius: '14px', p: '30px',
+  },
+  '.pz .hd': {
+    display: 'flex', justifyContent: 'space-between', fontSize: '11px', letterSpacing: '.24em',
+    textTransform: 'uppercase', color: 'var(--gray)', mb: '18px',
+  },
+  '.pz .hd b': { color: 'var(--acc2)' },
+  '.fade': { animation: 'filoIn .6s var(--ease) both' },
+  '@media (prefers-reduced-motion: reduce)': { ...boardSx['@media (prefers-reduced-motion: reduce)'], '.fade': { animation: 'none' } },
+  '@media (max-width: 900px)': {
+    '.wrap': { gridTemplateColumns: '1fr', gap: '28px' },
+    '.pz': { order: -1, p: '16px' },
+    '.tb': { p: '16px 2px' },
+    '.kpi b': { fontSize: '44px' },
+  },
+}
