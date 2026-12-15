@@ -1,16 +1,16 @@
 import { Routes, Route } from 'react-router-dom'
 import { Box } from '@chakra-ui/react'
 import Navbar from './components/UI/Navbar'
-import Hero from './components/Hero/Hero'
-import { PhilosophySection } from './sections/PhilosophySection'
-import { CareerSection } from './sections/CareerSection'
-import { HonorsSection } from './sections/HonorsSection'
-import { ManagementStatsSection } from './sections/ManagementStatsSection'
-import { StaffSection } from './sections/StaffSection'
-import PressSection from './components/Press/PressSection'
-import GallerySection from './components/Gallery/GallerySection'
-import ContactSection from './components/Contact/ContactSection'
 import Footer from './components/UI/Footer'
+import { Hero } from './sections/Hero/Hero'
+import { PhilosophySection } from './sections/Philosophy/PhilosophySection'
+import { CareerSection } from './sections/Career/CareerSection'
+import { HonorsSection } from './sections/Honors/HonorsSection'
+import { ManagementSection } from './sections/Management/ManagementSection'
+import { StaffSection } from './sections/Staff/StaffSection'
+import { PressSection } from './sections/Press/PressSection'
+import { GallerySection } from './sections/Gallery/GallerySection'
+import { ContactSection } from './sections/Contact/ContactSection'
 import AdminPage from './pages/AdminPage'
 
 function Landing() {
@@ -22,7 +22,7 @@ function Landing() {
         <PhilosophySection />
         <CareerSection />
         <HonorsSection />
-        <ManagementStatsSection />
+        <ManagementSection />
         <StaffSection />
         <PressSection />
         <GallerySection />

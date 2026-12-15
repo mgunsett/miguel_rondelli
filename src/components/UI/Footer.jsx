@@ -1,101 +1,56 @@
-import { Box, Link, useToken } from '@chakra-ui/react'
-import { LiaLaptopCodeSolid } from 'react-icons/lia'
+import { Box, Container, Flex, Grid, IconButton, Image, Link, Text, Tooltip } from '@chakra-ui/react'
+import { FaArrowUp } from 'react-icons/fa'
 import { coachData } from '../../data/coachData'
-import { dtVars } from '../../styles/dtVars'
+import { scrollToTop } from '../../utils/scroll'
+import sportfolioWeb from '@assets/sportfolio_web.webp'
 
-// Footer · Escudos: una fila con los escudos de su carrera (el club actual a color y
-// subrayado en dorado, los demás en gris), y abajo las iniciales, el copyright, la
-// firma del desarrollador y el botón para volver arriba.
+// Footer · Escudos: la fila de clubes de su carrera (el actual a color y subrayado en
+// dorado), y abajo las iniciales, el copyright, el crédito del desarrollo y "volver arriba".
 
 const shortName = (club) => club.split(/\s+—\s+/)[0]
 // Un escudo por club (U. Católica aparece dos veces en la trayectoria)
-const CRESTS = coachData.career.filter((c, i, a) => a.findIndex((x) => x.logo === c.logo) === i)
+const CRESTS = coachData.career.filter((c, i, all) => all.findIndex((x) => x.logo === c.logo) === i)
 
-function toTop() {
-  if (window.__lenis) window.__lenis.scrollTo(0)
-  else window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-}
-
-export default function Footer() {
-  const [devCream] = useToken('colors', ['dev.cream'])
-
+function Crests() {
   return (
-    <Box as="footer" sx={sx}>
-      <ul className="cr" aria-label="Clubes de su carrera">
+    <Box borderBottom="1px solid" borderColor="brand.line">
+      <Flex as="ul" aria-label="Clubes de su carrera" listStyleType="none" justify="center" wrap="wrap" gap={{ base: 3.5, md: 'clamp(1rem, 2.6vw, 2.75rem)' }} px={4} py={6}>
         {CRESTS.map((c, i) => (
-          <li key={c.club} className={i === 0 ? 'cur' : ''}>
-            <img src={c.logo} alt={shortName(c.club)} loading="lazy" />
-            <span className="tt" aria-hidden="true">{shortName(c.club)} · {c.years.replace(/\s/g, '')}</span>
-          </li>
+          <Tooltip key={c.club} label={`${shortName(c.club)} · ${c.years.replace(/\s/g, '')}`} hasArrow bg="brand.dorado" color="brand.negro" fontSize="2xs" letterSpacing="0.16em" textTransform="uppercase">
+            <Box as="li" position="relative">
+              <Image src={c.logo} alt={shortName(c.club)} loading="lazy" boxSize={{ base: 8, md: 'clamp(30px, 2.8vw, 42px)' }} objectFit="contain" filter={i === 0 ? 'none' : 'grayscale(1) brightness(1.2)'} opacity={i === 0 ? 1 : 0.55} transition="filter 0.35s, opacity 0.35s, transform 0.35s" _hover={{ filter: 'none', opacity: 1, transform: 'translateY(-3px)' }} />
+              {i === 0 && <Box position="absolute" insetX="20%" bottom={-3} h="2px" bg="brand.dorado" />}
+            </Box>
+          </Tooltip>
         ))}
-      </ul>
-      <div className="mid">
-        <a className="logo" href="#hero" onClick={(e) => { e.preventDefault(); toTop() }} aria-label="Volver al inicio">
-          {coachData.initials}<span>_</span>
-        </a>
-        <span className="cp">© 2026 {coachData.displayName} · DT · Todos los derechos reservados</span>
-        <div className="r">
-          <Box as="span" fontSize="12px" color="brand.bone" letterSpacing="0.05em">
-            Desarrollo Web -{' '}
-            <Link
-              href="https://matiasgunsett.netlify.app/"
-              isExternal
-              color="dev.green"
-              _hover={{ borderColor: 'rgba(232,213,163,0.44)', color: 'rgba(232,213,163,0.5)' }}
-              transition="color 0.3s"
-              fontSize="14px"
-            >
-              Matias Gunsett <LiaLaptopCodeSolid style={{ marginLeft: '4px', display: 'inline-block', verticalAlign: 'middle', fontSize: '20px', color: devCream }} />
-            </Link>
-          </Box>
-          <button type="button" className="up" onClick={toTop} aria-label="Volver arriba">↑</button>
-        </div>
-      </div>
+      </Flex>
     </Box>
   )
 }
 
-const sx = {
-  ...dtVars,
-  bg: '#060506',
-  borderTop: '1px solid var(--line)',
-  '.cr': {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(18px,3.4vw,56px)', p: '34px 60px',
-    borderBottom: '1px solid var(--line)', flexWrap: 'wrap', listStyle: 'none',
-  },
-  '.cr li': { position: 'relative' },
-  '.cr img': {
-    w: 'clamp(36px,3.6vw,54px)', h: 'clamp(36px,3.6vw,54px)', objectFit: 'contain', filter: 'grayscale(1) brightness(1.2)',
-    opacity: 0.55, transition: 'filter .35s var(--ease), opacity .35s var(--ease), transform .35s var(--ease)',
-  },
-  '.cr li.cur img': { filter: 'none', opacity: 1 },
-  '.cr li.cur::after': { content: '""', position: 'absolute', left: '20%', right: '20%', bottom: '-12px', h: '2px', bg: 'var(--acc2)' },
-  '.cr .tt': {
-    position: 'absolute', bottom: 'calc(100% + 10px)', left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap',
-    fontSize: '10px', letterSpacing: '.16em', textTransform: 'uppercase', bg: 'var(--acc2)', color: 'var(--bg)',
-    p: '5px 8px', opacity: 0, pointerEvents: 'none', transition: 'opacity .25s var(--ease)',
-  },
-  '.mid': { display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '24px', p: '30px 60px' },
-  '.logo': { font: '400 36px/1 var(--disp)', letterSpacing: '.08em', color: 'var(--acc2)' },
-  '.logo span': { color: 'var(--acc)' },
-  '.cp': { fontSize: '12px', letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--gray)', textAlign: 'center' },
-  '.r': { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '22px', flexWrap: 'wrap' },
-  '.up': {
-    w: '46px', h: '46px', borderRadius: '50%', border: '1.5px solid var(--acc2)', color: 'var(--acc2)', fontSize: '18px',
-    transition: 'transform .3s var(--ease)',
-  },
-  'a:focus-visible, button:focus-visible': { outline: '2px solid var(--acc)', outlineOffset: '3px' },
-  '@media (hover:hover) and (pointer:fine)': {
-    '.cr li:hover img': { filter: 'none', opacity: 1, transform: 'translateY(-3px)' },
-    '.cr li:hover .tt': { opacity: 1 },
-    '.up:hover': { transform: 'translateY(-4px)' },
-  },
-  '@media (max-width: 820px)': {
-    '.cr': { p: '26px 16px', gap: '14px' },
-    '.cr img': { w: '34px', h: '34px' },
-    '.cr .tt': { display: 'none' },
-    '.mid': { gridTemplateColumns: '1fr auto', p: '26px 20px', gap: '18px' },
-    '.cp': { gridColumn: '1 / -1', gridRow: 2, textAlign: 'left' },
-    '.r': { gridColumn: '1 / -1', gridRow: 3, justifyContent: 'space-between' },
-  },
+export default function Footer() {
+  return (
+    <Box as="footer" bg="brand.footer" borderTop="1px solid" borderColor="brand.line" color="brand.bone" fontFamily="mono">
+      <Crests />
+      <Container maxW="page" px={{ base: 5, md: 12 }}>
+        <Grid templateColumns={{ base: '1fr', md: '1fr auto 1fr' }} alignItems="center" gap={{ base: 4, md: 6 }} py={{ base: 6, md: 6 }}>
+          <Link href="#hero" onClick={(e) => { e.preventDefault(); scrollToTop() }} aria-label="Volver al inicio" textStyle="display" fontSize="30px" letterSpacing="0.08em" color="brand.dorado" _hover={{ textDecoration: 'none' }}>
+            {coachData.initials}<Text as="span" color="brand.rojo">_</Text>
+          </Link>
+          <Text fontSize="xs" letterSpacing="0.12em" textTransform="uppercase" color="brand.gray" textAlign={{ base: 'left', md: 'center' }}>
+            © 2026 {coachData.displayName} · DT · Todos los derechos reservados
+          </Text>
+          <Flex justify={{ base: 'space-between', md: 'flex-end' }} align="center" gap={8}>
+            <Flex direction="column" align="flex-start"  fontSize="xs" letterSpacing="0.05em">
+              Desarrollo Web
+              <Link href="https://matiasgunsett.netlify.app/" isExternal aria-label="Sportfolio Web" transition="opacity 0.2s" _hover={{ opacity: 0.6 }}>
+                <Image src={sportfolioWeb} alt="Sportfolio Web" display="block" w="75px" h="auto" pt={1} />
+              </Link>
+            </Flex>
+            <IconButton aria-label="Volver arriba" icon={<FaArrowUp size={14} />} onClick={scrollToTop} isRound variant="outline" boxSize="2.5rem" color="brand.dorado" borderWidth="1.5px" borderColor="brand.dorado" transition="transform 0.3s" _hover={{ bg: 'transparent', transform: 'translateY(-4px)' }} />
+          </Flex>
+        </Grid>
+      </Container>
+    </Box>
+  )
 }

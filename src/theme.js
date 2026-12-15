@@ -53,6 +53,13 @@ const brand = {
   accentDeep:  '#8E1620',
   accentMid:   '#C41E2A',
   bgRef:       'rgba(217,182,39,0.10)', // bg de hover en cajas
+
+  // ── Superficies y líneas de las secciones ──
+  surf:        '#1C181A',               // tarjetas y cápsulas
+  surfHover:   '#241E21',               // tarjeta en hover
+  footer:      '#060506',               // fondo del footer
+  line:        'rgba(247,244,238,0.12)', // bordes y divisores
+  bone70:      '#D9D3CC',               // texto largo sobre fondo oscuro
 }
 
 // Colores de la firma del desarrollador (crédito en el footer)
@@ -63,6 +70,28 @@ const dev = {
 
 const theme = extendTheme({
   colors: { brand, dev },
+  // content: ancho del contenido de cada sección · page: el Container (contenido + 48px de margen por lado)
+  sizes: { content: '1200px', page: '1296px' },
+  components: {
+    // Bebas Neue solo existe en peso 400: sin esto el navegador la engrosa artificialmente
+    Heading: { baseStyle: { fontWeight: 400 } },
+  },
+  fontSizes: { '2xs': '0.625rem' },
+  letterSpacings: { caps: '0.2em', kicker: '0.28em' },
+  textStyles: {
+    // Rótulo dorado sobre cada título de sección
+    kicker: {
+      fontFamily: 'mono', fontSize: '2xs', fontWeight: 700, letterSpacing: 'kicker',
+      textTransform: 'uppercase', color: 'brand.dorado',
+    },
+    // Etiqueta chica en mayúsculas (cifras, leyendas, fuentes)
+    label: {
+      fontFamily: 'mono', fontSize: '2xs', fontWeight: 700, letterSpacing: 'caps',
+      textTransform: 'uppercase', color: 'brand.gray',
+    },
+    // Títulos y cifras grandes en Bebas Neue
+    display: { fontFamily: 'heading', fontWeight: 400, lineHeight: 1, textTransform: 'uppercase' },
+  },
   fonts: {
     heading:   `'Bebas Neue', sans-serif`,
     body:      `'Barlow', sans-serif`,

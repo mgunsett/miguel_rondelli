@@ -353,7 +353,7 @@ export const coachData = {
       hoverColor: 'rgba(196,30,42,0.18)',
     },
     {
-      title:      'Contacto Marketing',
+      title:      'Marketing Deportivo',
       label:      'led sports marketing',
       image:      ledsports,
       handle:     '@_ledsports',
