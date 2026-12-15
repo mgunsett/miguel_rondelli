@@ -1,437 +1,254 @@
-import { useRef, useEffect } from 'react'
-import { Box, Grid, GridItem, Text, Flex, HStack, Image, useToken } from '@chakra-ui/react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import useScrubReveal from '../hooks/useScrubReveal'
-import { coachData } from '../data/coachData'
+import { useRef } from 'react'
+import { Box } from '@chakra-ui/react'
+import { coachData, careerTotals } from '../data/coachData'
+import { secSx } from '../styles/dtVars'
+import useReveal from '../hooks/useReveal'
+import CountUp from '../components/UI/CountUp'
 
-gsap.registerPlugin(ScrollTrigger)
+// Gestión · Tablero: arriba cuatro números clave; abajo, la efectividad en un anillo
+// sobre una foto en blanco y negro, el récord total en una barra partida y la línea de
+// puntos por partido de cada club con su escudo y el promedio de la carrera.
+// Los totales salen de careerTotals (la suma del récord de cada club).
 
-// Colores de gráfico validados (CVD + contraste) sobre superficie brand.carbon:
-// victorias = dorado en banda, empates = neutro (punto medio divergente), derrotas = rojo.
-const CHART = {
-  win:  '#AD8B18',
-  draw: '#9A9298',
-  loss: '#C4525B',
-}
-
-const reduceMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-function statCard(props) {
-  return {
-    bg: 'brand.carbon',
-    border: '1px solid',
-    borderColor: 'brand.linea',
-    borderRadius: '14px',
-    p: { base: 5, md: 6 },
-    position: 'relative',
-    ...props,
-  }
-}
-
-function Kicker({ children }) {
-  return (
-    <Text fontFamily="mono" fontSize="11px" letterSpacing="0.28em"
-      textTransform="uppercase" color="brand.boneWarm" mb={5}>
-      {children}
-    </Text>
-  )
-}
-
-// ── KPIs con contador animado ──
-function KpiTiles() {
-  const numRefs = useRef([])
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      coachData.managementStats.kpis.forEach((kpi, i) => {
-        const el = numRefs.current[i]
-        if (!el) return
-        const decimals = kpi.decimals ?? 0
-        if (reduceMotion()) { el.textContent = kpi.value.toFixed(decimals); return }
-        const obj = { val: 0 }
-        gsap.to(obj, {
-          val: kpi.value,
-          duration: 1.4,
-          delay: i * 0.1,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-          onUpdate() { el.textContent = obj.val.toFixed(decimals) },
-        })
-      })
-    })
-    return () => ctx.revert()
-  }, [])
-
-  return (
-    <Grid templateColumns={{ base: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }} gap={4}>
-      {coachData.managementStats.kpis.map((kpi, i) => (
-        <Box key={kpi.label} {...statCard()}
-          _before={{
-            content: '""', position: 'absolute', bottom: 0, left: '14px',
-            w: '32px', h: '2px', bg: 'brand.rojo', borderRadius: 'full',
-          }}>
-          <Text ref={(el) => (numRefs.current[i] = el)}
-            fontFamily="heading" fontSize={{ base: '4xl', md: '5xl' }}
-            color="brand.dorado" lineHeight={1}>
-            0
-          </Text>
-          <Text fontFamily="mono" fontSize="10px" color="brand.gray"
-            textTransform="uppercase" letterSpacing="widest" mt={2}>
-            {kpi.label}
-          </Text>
-        </Box>
-      ))}
-    </Grid>
-  )
-}
-
-// ── Anillo de % de victorias ──
-function WinRateRing() {
-  const arcRef = useRef(null)
-  const numRef = useRef(null)
-  const { winRate, kpis } = coachData.managementStats
-  const R = 64
-  const CIRC = 2 * Math.PI * R
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const target = CIRC * (1 - winRate / 100)
-      if (reduceMotion()) {
-        gsap.set(arcRef.current, { strokeDashoffset: target })
-        if (numRef.current) numRef.current.textContent = winRate.toFixed(1)
-        return
-      }
-      gsap.fromTo(arcRef.current,
-        { strokeDashoffset: CIRC },
-        {
-          strokeDashoffset: target,
-          duration: 1.6,
-          ease: 'power2.inOut',
-          scrollTrigger: { trigger: arcRef.current, start: 'top 85%', once: true },
-        }
-      )
-      const obj = { val: 0 }
-      gsap.to(obj, {
-        val: winRate,
-        duration: 1.6,
-        ease: 'power2.inOut',
-        scrollTrigger: { trigger: arcRef.current, start: 'top 85%', once: true },
-        onUpdate() { if (numRef.current) numRef.current.textContent = obj.val.toFixed(1) },
-      })
-    })
-    return () => ctx.revert()
-  }, [CIRC, winRate])
-
-  return (
-    <Flex direction="column" align="center">
-      <Box position="relative" w="200px" h="200px"
-        role="img" aria-label={`${winRate}% de victorias en ${kpis[0].value} partidos dirigidos`}>
-        <Box as="svg" viewBox="0 0 160 160" w="100%" h="100%">
-          <circle cx="80" cy="80" r={R} fill="none" stroke="#221E20" strokeWidth="10" />
-          <circle
-            ref={arcRef}
-            cx="80" cy="80" r={R}
-            fill="none"
-            stroke={CHART.win}
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeDasharray={CIRC}
-            strokeDashoffset={CIRC}
-            transform="rotate(-90 80 80)"
-          />
-        </Box>
-        <Flex position="absolute" inset={0} direction="column" align="center" justify="center">
-          <HStack spacing={0} align="baseline">
-            <Text ref={numRef} fontFamily="heading" fontSize="5xl" color="brand.bone" lineHeight={1}>
-              0
-            </Text>
-            <Text fontFamily="heading" fontSize="2xl" color="brand.gray">%</Text>
-          </HStack>
-          <Text fontFamily="mono" fontSize="9px" color="brand.gray"
-            textTransform="uppercase" letterSpacing="0.2em">
-            Rendimiento
-          </Text>
-        </Flex>
-      </Box>
-      <Text fontFamily="mono" fontSize="10px" color="brand.gray"
-        textTransform="uppercase" letterSpacing="0.18em" mt={2}>
-        Carrera completa · {kpis[0].value} partidos
-      </Text>
-    </Flex>
-  )
-}
-
-// ── Barra apilada V / E / D ──
-function RecordBar() {
-  const segRefs = useRef([])
-  const { record } = coachData.managementStats
-  const total = record.wins + record.draws + record.losses
-  const segments = [
-    { key: 'V', label: 'Victorias', value: record.wins,   color: CHART.win },
-    { key: 'E', label: 'Empates',   value: record.draws,  color: CHART.draw },
-    { key: 'D', label: 'Derrotas',  value: record.losses, color: CHART.loss },
-  ]
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (reduceMotion()) { gsap.set(segRefs.current, { scaleX: 1 }); return }
-      segRefs.current.forEach((el, i) => {
-        gsap.fromTo(el,
-          { scaleX: 0 },
-          {
-            scaleX: 1, duration: 0.9, delay: i * 0.18, ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-          }
-        )
-      })
-    })
-    return () => ctx.revert()
-  }, [])
-
-  return (
-    <Box role="img"
-      aria-label={`Récord: ${record.wins} victorias, ${record.draws} empates, ${record.losses} derrotas`}>
-      {/* Leyenda */}
-      <HStack spacing={5} mb={4} flexWrap="wrap">
-        {segments.map((s) => (
-          <HStack key={s.key} spacing={2}>
-            <Box boxSize="9px" borderRadius="2px" bg={s.color} />
-            <Text fontFamily="mono" fontSize="10px" color="brand.gray"
-              textTransform="uppercase" letterSpacing="0.15em">
-              {s.label}
-            </Text>
-          </HStack>
-        ))}
-      </HStack>
-
-      {/* Barra: separadores de 2px entre segmentos (el fondo actúa de spacer) */}
-      <Flex h="18px" gap="2px">
-        {segments.map((s, i) => (
-          <Box
-            key={s.key}
-            ref={(el) => (segRefs.current[i] = el)}
-            w={`${(s.value / total) * 100}%`}
-            bg={s.color}
-            borderLeftRadius={i === 0 ? '4px' : 0}
-            borderRightRadius={i === segments.length - 1 ? '4px' : 0}
-            transformOrigin="left"
-            transform="scaleX(0)"
-          />
-        ))}
-      </Flex>
-
-      {/* Etiquetas directas */}
-      <Flex gap="2px" mt={2}>
-        {segments.map((s) => (
-          <Box key={s.key} w={`${(s.value / total) * 100}%`} minW="40px">
-            <Text fontFamily="heading" fontSize="xl" color="brand.bone" lineHeight={1}>
-              {s.value}
-            </Text>
-            <Text fontFamily="mono" fontSize="9px" color="brand.gray"
-              textTransform="uppercase" letterSpacing="0.12em">
-              {s.key} · {Math.round((s.value / total) * 100)}%
-            </Text>
-          </Box>
-        ))}
-      </Flex>
-    </Box>
-  )
-}
-
-// ── Puntos por partido por club (línea con puntos, escala 1.0 → 2.0) ──
-// El SVG usa un viewBox fijo; valores, escala y etiquetas de club son HTML
-// posicionado en % para que el texto no se achique con el ancho.
-// Cada club (escudo + sigla + años) va anclado bajo su propio punto.
-function PpmChart() {
-  const wrapRef   = useRef(null)
-  const lineRef   = useRef(null)
-  const dotRefs   = useRef([])
-  const numRefs   = useRef([])
-  const labelRefs = useRef([])
-  const [carbon, linea] = useToken('colors', ['brand.carbon', 'brand.linea'])
-  const { ppmByClub } = coachData.managementStats
-
-  const W = 560, H = 190, PAD_L = 46, PAD_R = 28, TOP = 26, BASE = 162
-  const Y_MIN = 1, Y_MAX = 2
-  const ticks = [1, 1.2, 1.4, 1.6, 1.8, 2]
-  const xAt = (i) => PAD_L + ((W - PAD_L - PAD_R) / (ppmByClub.length - 1)) * i
-  const yAt = (v) => BASE - ((v - Y_MIN) / (Y_MAX - Y_MIN)) * (BASE - TOP)
-  const pts = ppmByClub.map((c, i) => ({ ...c, x: xAt(i), y: yAt(c.ppm) }))
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (reduceMotion()) {
-        numRefs.current.forEach((el, i) => { if (el) el.textContent = pts[i].ppm.toFixed(2) })
-        return
-      }
-      const line = lineRef.current
-      const len  = line.getTotalLength()
-      gsap.set(line, { strokeDasharray: len, strokeDashoffset: len })
-      gsap.set(dotRefs.current, { scale: 0, transformOrigin: 'center' })
-      gsap.set(labelRefs.current, { opacity: 0, y: 6 })
-
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: wrapRef.current, start: 'top 88%', once: true },
-      })
-      tl.to(line, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut' }, 0)
-      // Cada punto aparece cuando el trazo lo alcanza, con su club debajo
-      pts.forEach((p, i) => {
-        const at = (i / (pts.length - 1)) * 1.15
-        tl.to(dotRefs.current[i], { scale: 1, duration: 0.35, ease: 'back.out(2.5)' }, at)
-        tl.to(labelRefs.current[i], { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, at + 0.1)
-        const obj = { val: 0 }
-        tl.to(obj, {
-          val: p.ppm, duration: 0.6, ease: 'power2.out',
-          onUpdate() { if (numRefs.current[i]) numRefs.current[i].textContent = obj.val.toFixed(2) },
-        }, at)
-      })
-    }, wrapRef)
-    return () => ctx.revert()
-  }, [])
-
-  return (
-    <Box ref={wrapRef} role="img" pb={{ base: 8, md: 0 }}
-      aria-label={`Puntos por partido por club: ${ppmByClub.map((c) => `${c.club} ${c.ppm}`).join(', ')}`}>
-      <Box position="relative">
-        <Text position="absolute" top={0} left={0} fontFamily="mono" fontSize="9px"
-          color="brand.gray" textTransform="uppercase" letterSpacing="0.15em">
-          pts / pj
-        </Text>
-
-        <Box as="svg" viewBox={`0 0 ${W} ${H}`} w="100%" h="auto" display="block">
-          {/* Grilla horizontal (la línea base apenas más marcada) */}
-          {ticks.map((t) => (
-            <line key={t} x1={PAD_L} y1={yAt(t)} x2={W - PAD_R} y2={yAt(t)}
-              stroke={linea} strokeWidth="1" opacity={t === Y_MIN ? 0.55 : 0.4} />
-          ))}
-          {/* Serie */}
-          <path ref={lineRef} d={`M${pts.map((p) => `${p.x},${p.y}`).join(' L')}`}
-            fill="none" stroke={CHART.win} strokeWidth="2.5"
-            strokeLinejoin="round" strokeLinecap="round" />
-          {/* Puntos, con área de hover más grande que el marcador */}
-          {pts.map((p, i) => (
-            <g key={p.short}>
-              <circle ref={(el) => (dotRefs.current[i] = el)} cx={p.x} cy={p.y} r="5.5"
-                fill={CHART.win} stroke={carbon} strokeWidth="2" />
-              <circle cx={p.x} cy={p.y} r="14" fill="transparent">
-                <title>{`${p.club} · ${p.ppm.toFixed(2)} pts por partido`}</title>
-              </circle>
-            </g>
-          ))}
-        </Box>
-
-        {/* Valores sobre cada punto */}
-        {pts.map((p, i) => (
-          <Text key={p.short} ref={(el) => (numRefs.current[i] = el)}
-            position="absolute" left={`${(p.x / W) * 100}%`} top={`${(p.y / H) * 100}%`}
-            transform="translate(-50%, calc(-100% - 12px))"
-            fontFamily="heading" fontSize={{ base: 'md', md: 'lg' }}
-            color="brand.bone" lineHeight={1}>
-            0
-          </Text>
-        ))}
-        {/* Escala Y */}
-        {ticks.map((t) => (
-          <Text key={t} position="absolute" left={0} top={`${(yAt(t) / H) * 100}%`}
-            transform="translateY(-50%)" fontFamily="mono" fontSize="9px" color="brand.gray">
-            {t.toFixed(1)}
-          </Text>
-        ))}
-
-        {/* Clubes: escudo + sigla + años anclados bajo su punto */}
-        {pts.map((p, i) => (
-          <Flex key={p.short} ref={(el) => (labelRefs.current[i] = el)}
-            position="absolute" left={`${(p.x / W) * 100}%`} top={`${(p.y / H) * 100}%`}
-            transform="translateX(-50%)" mt="10px"
-            direction="column" align="center" gap={1} pointerEvents="none">
-            <Image src={p.logo} alt="" boxSize="20px" objectFit="contain" />
-            <Text fontFamily="mono" fontSize={{ base: '10px', md: '11px' }} color="brand.bone"
-              textTransform="uppercase" letterSpacing="0.12em" lineHeight={1}>
-              {p.short}
-            </Text>
-            <Text fontFamily="mono" fontSize="9px" color="brand.gray" letterSpacing="0.08em"
-              lineHeight={1}>
-              {p.years}
-            </Text>
-          </Flex>
-        ))}
-      </Box>
-    </Box>
-  )
-}
+const C = 2 * Math.PI * 45
+const T = careerTotals
+const goalsPerGame = coachData.managementStats.kpis.find((k) => /goles/i.test(k.label))?.value
+// Etapas con récord, de la más vieja a la actual
+const CLUBS = coachData.career.filter((c) => c.record).reverse()
+const best = Math.max(...CLUBS.map((c) => c.record.ppm))
+const lo = Math.floor((Math.min(...CLUBS.map((c) => c.record.ppm)) - 0.2) * 5) / 5
+const hi = Math.ceil((best + 0.2) * 5) / 5
+const Y = (v) => (1 - (v - lo) / (hi - lo)) * 100
+const X = (i) => (CLUBS.length > 1 ? 6 + (i * 88) / (CLUBS.length - 1) : 50)
+const PTS = CLUBS.map((c, i) => [X(i), Y(c.record.ppm)])
+const TICKS = []
+for (let t = lo; t <= hi + 1e-9; t += 0.2) TICKS.push(+t.toFixed(1))
+const line = PTS.map((p) => p.join(' ')).join(' L')
+const pct = (n) => Math.round((n / T.pj) * 100)
+const shortName = (club) => club.split(/\s+—\s+/)[0].replace(/^Universidad\s/, 'U. ')
 
 export function ManagementStatsSection() {
-  const sectionRef = useRef(null)
-  const titleRef   = useRef(null)
+  const ref = useRef(null)
+  const on = useReveal(ref, 0.15)
+  const win = (T.pg / T.pj) * 100
 
-  useScrubReveal(sectionRef, {
-    elements: [{ ref: titleRef, fromVars: { y: 50, opacity: 0 }, vars: { y: 0, opacity: 1 } }],
-    start: 'top 80%',
-    end:   'top 40%',
-  })
+  const kpis = [
+    { v: T.pj, l: 'Partidos dirigidos' },
+    { v: T.pg, l: 'Victorias', hl: true },
+    { v: T.ppm.toFixed(2), l: 'Puntos por partido' },
+    ...(goalsPerGame ? [{ v: goalsPerGame.toFixed(1), l: 'Goles a favor / PJ' }] : []),
+  ]
 
   return (
-    <Box
-      as="section"
-      id="estadisticas"
-      ref={sectionRef}
-      bg="brand.negro"
-      py={{ base: 16, lg: 20 }}
-      px={{ base: 5, lg: 10 }}
-    >
-      <Box maxW="1400px" mx="auto">
-        <Box ref={titleRef} mb={{ base: 8, lg: 10 }}>
-          <Text fontFamily="mono" fontSize="10px" color="brand.boneWarm"
-            textTransform="uppercase" letterSpacing="widest">
-            Gestión
-          </Text>
-          <Text as="h2" fontFamily="heading" fontSize={{ base: '5xl', lg: '6xl' }}
-            color="brand.dorado" lineHeight={1}>
-            Estadísticas
-          </Text>
-        </Box>
+    <Box as="section" id="estadisticas" sx={sx}>
+      <div className="sh">
+        <div className="k">Estadísticas de gestión</div>
+        <h2>Números de carrera</h2>
+      </div>
+      <div className={`tb5${on ? ' in' : ''}`} ref={ref}>
+        <div className="kp">
+          {kpis.map((k, i) => (
+            <div key={k.l} className={`card${k.hl ? ' hl' : ''}`} style={{ '--d': `${0.1 + i * 0.1}s` }}>
+              <b><CountUp value={k.v} run={on} /></b>
+              <span>{k.l}</span>
+            </div>
+          ))}
+        </div>
 
-        <KpiTiles />
+        <div className="dn">
+          <div className="card ef">
+            <img src={coachData.image2} alt="" loading="lazy" />
+            <div className="lb">Efectividad</div>
+            <div className="ring" style={{ '--c': C, '--o': C * (1 - win / 100) }}>
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle className="bk" cx="50" cy="50" r="45" />
+                <circle className="fg" cx="50" cy="50" r="45" />
+              </svg>
+              <div className="c">
+                <b><CountUp value={win.toFixed(1)} run={on} /><small>%</small></b>
+                <span>de victorias</span>
+              </div>
+            </div>
+            <div className="ft">Carrera completa · {T.pj} partidos</div>
+          </div>
 
-        <Grid templateColumns={{ base: '1fr', lg: '380px 1fr' }} gap={5} mt={5}>
-          <GridItem {...statCard()} overflow="hidden">
-            {/* Foto del DT como fondo difuminado de toda la card */}
-            <Image
-              src={coachData.image2}
-              alt=""
-              aria-hidden="true"
-              position="absolute"
-              inset={0}
-              w="100%"
-              h="100%"
-              objectFit="cover"
-              opacity={{ base: 0.21, lg: 0.20 }}
-              filter="grayscale(100%) contrast(1.05)"
-              sx={{ mixBlendMode: 'luminosity' }}
-            />
-            <Box position="relative">
-              <Kicker>Efectividad</Kicker>
-              <WinRateRing />
-            </Box>
-          </GridItem>
-          <GridItem>
-            <Flex direction="column" gap={5} h="100%">
-              <Box {...statCard()} flex={0}>
-                <Kicker>Récord total — 151 partidos</Kicker>
-                <RecordBar />
-              </Box>
-              <Box {...statCard()} flex={1}>
-                <Kicker>Puntos por partido según club</Kicker>
-                <PpmChart />
-              </Box>
-            </Flex>
-          </GridItem>
-        </Grid>
-      </Box>
+          <div className="rt">
+            <div className="card rc">
+              <div className="hd">
+                <div className="lb">Récord total · {T.pj} partidos</div>
+                <div className="lg">
+                  <span><i style={{ background: 'var(--acc2)' }} />Victorias</span>
+                  <span><i style={{ background: '#8f878a' }} />Empates</span>
+                  <span><i style={{ background: 'var(--acc)' }} />Derrotas</span>
+                </div>
+              </div>
+              <div className="bar" role="img" aria-label={`${T.pg} victorias, ${T.pe} empates y ${T.pp} derrotas`}>
+                <div className="w" style={{ flex: T.pg, '--d': '.3s' }} />
+                <div className="d" style={{ flex: T.pe, '--d': '.45s' }} />
+                <div className="l" style={{ flex: T.pp, '--d': '.6s' }} />
+              </div>
+              <div className="nums">
+                {[[T.pg, 'V'], [T.pe, 'E'], [T.pp, 'D']].map(([n, l]) => (
+                  <div key={l} style={{ flex: n }}>
+                    <b><CountUp value={n} run={on} /></b>
+                    <span>{l} · {pct(n)}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card ln">
+              <div className="hd">
+                <div className="lb">Puntos por partido según club</div>
+                <small><i />Carrera {T.ppm.toFixed(2)} pts / PJ</small>
+              </div>
+              <div className="plot" role="img" aria-label={`Puntos por partido: ${CLUBS.map((c) => `${shortName(c.club)} ${c.record.ppm}`).join(', ')}`}>
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="g5a" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#D9B627" stopOpacity=".22" />
+                      <stop offset="1" stopColor="#D9B627" stopOpacity="0" />
+                    </linearGradient>
+                    <mask id="g5m" maskUnits="userSpaceOnUse" x="-5" y="-10" width="110" height="120">
+                      <rect className="mk" x="-5" y="-10" width="110" height="120" fill="#fff" />
+                    </mask>
+                  </defs>
+                  {TICKS.map((t) => (
+                    <line key={t} className="gl" x1="0" x2="100" y1={Y(t)} y2={Y(t)} vectorEffect="non-scaling-stroke" />
+                  ))}
+                  <line className="av" x1="0" x2="100" y1={Y(T.ppm)} y2={Y(T.ppm)} vectorEffect="non-scaling-stroke" />
+                  <path className="ar" d={`M${PTS[0][0]} 100 L${line} L${PTS.at(-1)[0]} 100Z`} />
+                  <path className="pth" mask="url(#g5m)" d={`M${line}`} vectorEffect="non-scaling-stroke" />
+                </svg>
+                {TICKS.map((t) => (
+                  <span key={t} className="yt" style={{ top: `${Y(t)}%` }}>{t.toFixed(1)}</span>
+                ))}
+                {CLUBS.map((c, i) => (
+                  <div
+                    key={c.club}
+                    className={`pt${c.record.ppm === best ? ' top' : ''}`}
+                    style={{ left: `${PTS[i][0]}%`, top: `${PTS[i][1]}%`, '--d': `${0.5 + i * 0.15}s` }}
+                  >
+                    <i className="dot" />
+                    <b className="v">{c.record.ppm.toFixed(2)}</b>
+                    <div className="cl">
+                      <img src={c.logo} alt={`Escudo de ${shortName(c.club)}`} loading="lazy" />
+                      <b>{shortName(c.club)}</b>
+                      <small>{c.years.replace(/\s/g, '')}</small>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="src">Fuente: Transfermarkt y BeSoccer · Julio 2026</div>
+      </div>
     </Box>
   )
 }
 
-export default ManagementStatsSection
+const sx = {
+  ...secSx,
+  '.tb5': { display: 'grid', gap: '18px' },
+  '.card': {
+    position: 'relative', bg: 'linear-gradient(180deg,#1a1618,#121012)', border: '1px solid var(--line)',
+    borderRadius: '16px', overflow: 'hidden',
+  },
+  '.lb': { fontSize: '11px', fontWeight: 700, letterSpacing: '.26em', textTransform: 'uppercase', color: 'var(--acc2)' },
+  '.kp': { display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '18px' },
+  '.kp .card': { p: '26px 26px 24px', transition: 'border-color .3s var(--ease), transform .3s var(--ease)' },
+  '.kp b': { display: 'block', font: '400 64px/.9 var(--disp)', color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' },
+  '.kp .hl b': { color: 'var(--acc2)' },
+  '.kp span': { display: 'block', mt: '12px', fontSize: '12px', fontWeight: 600, letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--gray)' },
+  '.kp .card::after': {
+    content: '""', position: 'absolute', left: '26px', bottom: 0, w: '44px', h: '3px', bg: 'var(--acc)',
+    transform: 'scaleX(0)', transformOrigin: 'left', transition: 'transform .8s var(--ease) var(--d)',
+  },
+  '.tb5.in .kp .card::after': { transform: 'none' },
+  '.dn': { display: 'grid', gridTemplateColumns: 'minmax(0,4fr) minmax(0,8fr)', gap: '18px' },
+  '.rt': { display: 'grid', gap: '18px', gridTemplateRows: 'auto 1fr' },
+  '.ef': { minH: '520px', p: '28px', display: 'flex', flexDirection: 'column' },
+  '.ef > img': {
+    position: 'absolute', inset: 0, w: '100%', h: '100%', objectFit: 'cover', objectPosition: '50% 30%',
+    filter: 'grayscale(1) contrast(1.05) brightness(.55)',
+  },
+  '.ef::before': {
+    content: '""', position: 'absolute', inset: 0, zIndex: 1,
+    bg: 'linear-gradient(180deg,rgba(11,10,11,.8) 0%,rgba(11,10,11,.33) 40%,rgba(11,10,11,.9) 100%)',
+  },
+  '.ef > *:not(img)': { position: 'relative', zIndex: 2 },
+  '.ring': { position: 'relative', w: 'min(240px,74%)', aspectRatio: '1', m: 'auto' },
+  '.ring svg': { w: '100%', h: '100%', transform: 'rotate(-90deg)' },
+  '.ring circle': { fill: 'none', strokeWidth: 7 },
+  '.ring .bk': { stroke: 'rgba(247,244,238,.12)' },
+  '.ring .fg': {
+    stroke: 'var(--acc2)', strokeLinecap: 'round', strokeDasharray: 'var(--c)', strokeDashoffset: 'var(--c)',
+    transition: 'stroke-dashoffset 1.6s var(--ease) .2s',
+  },
+  '.tb5.in .ring .fg': { strokeDashoffset: 'var(--o)' },
+  '.ring .c': { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' },
+  '.ring b': { font: '400 76px/1 var(--disp)', color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' },
+  '.ring b small': { fontSize: '.42em', color: 'var(--acc2)' },
+  '.ring .c > span': { fontSize: '11px', letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gray)' },
+  '.ef .ft': { textAlign: 'center', fontSize: '12px', fontWeight: 600, letterSpacing: '.2em', textTransform: 'uppercase', color: '#d9d3cc' },
+  '.rc': { p: '26px 28px 24px' },
+  '.rc .hd': { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' },
+  '.lg': { display: 'flex', gap: '18px', fontSize: '11px', letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--gray)' },
+  '.lg i': { display: 'inline-block', w: '10px', h: '10px', borderRadius: '2px', mr: '8px', verticalAlign: '-1px' },
+  '.bar': { display: 'flex', gap: '3px', h: '18px', mt: '22px', borderRadius: '6px', overflow: 'hidden' },
+  '.bar div': { transform: 'scaleX(0)', transformOrigin: 'left', transition: 'transform 1s var(--ease) var(--d)' },
+  '.tb5.in .bar div': { transform: 'none' },
+  '.bar .w': { bg: 'var(--acc2)' }, '.bar .d': { bg: '#8f878a' }, '.bar .l': { bg: 'var(--acc)' },
+  '.nums': { display: 'flex', gap: '3px', mt: '12px' },
+  '.nums b': { display: 'block', font: '400 32px/1 var(--disp)', color: 'var(--ink)' },
+  '.nums span': { fontSize: '11px', letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--gray)' },
+  '.ln': { p: '26px 28px 30px', display: 'flex', flexDirection: 'column' },
+  '.ln .hd': { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px' },
+  '.ln .hd small': { fontSize: '11px', letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--gray)', whiteSpace: 'nowrap' },
+  '.ln .hd small i': { display: 'inline-block', w: '18px', borderTop: '1.5px dashed rgba(247,244,238,.53)', m: '0 8px 3px 0', verticalAlign: 'middle' },
+  '.plot': { position: 'relative', flex: 1, minH: '270px', m: '26px 0 0 34px' },
+  '.plot svg': { position: 'absolute', inset: 0, w: '100%', h: '100%', overflow: 'visible' },
+  '.plot .gl': { stroke: 'rgba(247,244,238,.08)', strokeWidth: 1 },
+  '.plot .av': { stroke: 'rgba(247,244,238,.4)', strokeWidth: 1.2, strokeDasharray: '5 5' },
+  '.plot .pth': { fill: 'none', stroke: 'var(--acc2)', strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' },
+  '.plot .mk': { transformBox: 'fill-box', transformOrigin: 'left', transform: 'scaleX(0)', transition: 'transform 1.6s var(--ease) .3s' },
+  '.plot .ar': { fill: 'url(#g5a)', opacity: 0, transition: 'opacity 1s var(--ease) 1s' },
+  '.tb5.in .plot .mk': { transform: 'none' },
+  '.tb5.in .plot .ar': { opacity: 1 },
+  '.yt': { position: 'absolute', left: '-34px', transform: 'translateY(-50%)', fontSize: '11px', letterSpacing: '.08em', color: 'var(--gray)' },
+  '.pt': {
+    position: 'absolute', transform: 'translate(-50%,-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center',
+    opacity: 0, transition: 'opacity .5s var(--ease) var(--d)',
+  },
+  '.tb5.in .pt': { opacity: 1 },
+  '.pt .dot': { w: '16px', h: '16px', borderRadius: '50%', bg: 'var(--acc2)', boxShadow: '0 0 0 5px rgba(217,182,39,.15)' },
+  '.pt.top .dot': { bg: 'var(--ink)', boxShadow: '0 0 0 5px rgba(217,182,39,.4)' },
+  '.pt .v': { position: 'absolute', bottom: 'calc(100% + 8px)', font: '400 26px/1 var(--disp)', color: 'var(--ink)' },
+  '.pt .cl': { position: 'absolute', top: 'calc(100% + 10px)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' },
+  '.pt .cl img': { w: '26px', h: '26px', objectFit: 'contain' },
+  '.pt .cl b': { fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--ink)' },
+  '.pt .cl small': { fontSize: '10px', letterSpacing: '.12em', color: 'var(--gray)' },
+  '.src': { mt: '4px', fontSize: '11px', letterSpacing: '.14em', textTransform: 'uppercase', color: 'rgba(167,158,161,.6)' },
+  '@media (hover:hover) and (pointer:fine)': { '.kp .card:hover': { borderColor: 'rgba(217,182,39,.4)', transform: 'translateY(-3px)' } },
+  '@media (prefers-reduced-motion: reduce)': { '.tb5 *': { transition: 'none !important' } },
+  '@media (max-width: 900px)': {
+    '.kp': { gridTemplateColumns: '1fr 1fr', gap: '12px' },
+    '.kp .card': { p: '20px 18px' },
+    '.kp b': { fontSize: '46px' },
+    '.kp span': { fontSize: '10px', letterSpacing: '.16em' },
+    '.kp .card::after': { left: '18px' },
+    '.dn': { gridTemplateColumns: '1fr', gap: '12px' },
+    '.rt': { gap: '12px' },
+    '.ef': { minH: '420px', p: '22px' },
+    '.ring b': { fontSize: '64px' },
+    '.rc, .ln': { p: '22px 18px' },
+    '.lg': { gap: '12px', fontSize: '10px' },
+    '.ln .hd': { flexDirection: 'column', gap: '6px' },
+    '.plot': { minH: '240px', m: '22px 4px 0 30px' },
+    '.pt .v': { fontSize: '22px' },
+    '.pt .cl b': { fontSize: '10px' },
+    '.pt .cl small': { display: 'none' },
+    '.pt .cl img': { w: '22px', h: '22px' },
+  },
+}

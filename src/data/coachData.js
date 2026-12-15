@@ -33,6 +33,14 @@ import asistente2 from '@assets/ayudantes/gustavo_cordoba.webp'
 import asistente3 from '@assets/ayudantes/guido_thompson.webp'
 import asistente4 from '@assets/ayudantes/juan_esterilla.webp' 
 import asistente5 from '@assets/ayudantes/miguel_cevallos.webp'
+// Retratos cuadrados con la cara centrada (lista de Staff)
+import av1 from '@assets/ayudantes/av_luciano_precone.webp'
+import av2 from '@assets/ayudantes/av_gustavo_cordoba.webp'
+import av3 from '@assets/ayudantes/av_guido_thompson.webp'
+import av4 from '@assets/ayudantes/av_juan_esterilla.webp'
+import av5 from '@assets/ayudantes/av_miguel_cevallos.webp'
+// Foto grupal del cuerpo técnico (recorte)
+import staffGroup from '@assets/polaco2.webp'
 
 const name = 'MIGUEL'
 const fullName = 'RONDELLI'
@@ -56,6 +64,8 @@ export const coachData = {
   formation: '4-2-3-1',
   image: coachHero,
   image2: image9,
+  staffImage: staffGroup,
+  pressImage: image2, // foto de fondo de la nota destacada
 
   // Datos de impacto para el Hero
   impact: [
@@ -238,30 +248,35 @@ export const coachData = {
       role: 'Asistente Técnico',
       name: 'Luciano Precone',
       photo: asistente1,
+      avatar: av1,
       detail: 'Ayuda directa en dirigir tareas tácticas y sistema de juego.',
     },
     {
       role: 'Segundo Asistente',
       name: 'Gustavo Córdoba',
       photo: asistente2,
+      avatar: av2,
       detail: 'Apoyo en entrenamientos y coordinación de logística del plantel.',
     },
     {
       role: 'Preparador Físico',
       name: 'Guido Thompson',
       photo: asistente3,
+      avatar: av3,
       detail: 'Cargas, prevención de lesiones y puesta a punto del plantel.',
     },
     {
       role: 'Preparador de Arqueros',
       name: 'Juan Esterilla',
       photo: asistente4,
+      avatar: av4,
       detail: 'Entrenador físico y técnico de arqueros.',
     },
     {
       role: 'Analista de Video',
       name: 'Miguel Cevallos',
       photo: asistente5,
+      avatar: av5,
       detail: 'Análisis de tácticas y preparación de informes de video.',
     },
   ],
@@ -292,14 +307,19 @@ export const coachData = {
   ],
 
   // ── Galería ── ⚠️ PLACEHOLDER — ver nota en los imports
+  // club: clave de galleryCats (las pestañas de la galería)
+  galleryCats: [
+    { key: 'mel', label: 'FBC Melgar' },
+    { key: 'cus', label: 'Cusco FC' },
+  ],
   gallery: [
-    { id: 1, src: image1, alt: 'Miguel Rondelli', caption: 'Dirigiendo desde la banca',   category: 'Partido',      aspect: 'wide' },
-    { id: 2, src: image2, alt: 'Miguel Rondelli', caption: 'Indicaciones al plantel',     category: 'Charla',       aspect: 'tall' },
-    { id: 3, src: image3, alt: 'Miguel Rondelli', caption: 'Entrenamiento matutino',      category: 'Entrenamiento', aspect: 'square' },
-    { id: 4, src: image4, alt: 'Miguel Rondelli', caption: 'Festejo con el equipo',       category: 'Festejo',      aspect: 'wide' },
-    { id: 5, src: image5, alt: 'Miguel Rondelli', caption: 'Plantel 2026',                category: 'Equipo',       aspect: 'wide' },
-    { id: 6, src: image6, alt: 'Miguel Rondelli', caption: 'Rueda de prensa',             category: 'Prensa',       aspect: 'tall' },
-    { id: 7, src: image9, alt: 'Miguel Rondelli', caption: 'Charla técnica pre-partido',  category: 'Charla',       aspect: 'wide' },
+    { id: 1, src: image4, club: 'mel', alt: 'Miguel Rondelli marca una jugada en el entrenamiento de Melgar' },
+    { id: 2, src: image5, club: 'mel', alt: 'Miguel Rondelli da indicaciones a los jugadores de Melgar' },
+    { id: 3, src: image6, club: 'mel', alt: 'Miguel Rondelli observa el entrenamiento en cuclillas' },
+    { id: 4, src: image1, club: 'cus', alt: 'Miguel Rondelli sonríe en un entrenamiento de Cusco FC' },
+    { id: 5, src: image2, club: 'cus', alt: 'Miguel Rondelli con la pizarra y la pelota en Cusco FC' },
+    { id: 6, src: image3, club: 'cus', alt: 'Miguel Rondelli camina por la cancha antes de un partido' },
+    { id: 7, src: image9, club: 'cus', alt: 'Miguel Rondelli da indicaciones desde la línea' },
   ],
 
   socialMedia: [

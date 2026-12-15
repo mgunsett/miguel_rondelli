@@ -1,294 +1,102 @@
 import { useRef } from 'react'
-import { Box, Flex, Text, SimpleGrid, Grid, Image } from '@chakra-ui/react'
+import { Box } from '@chakra-ui/react'
+import { FaInstagram } from 'react-icons/fa'
 import { coachData } from '../../data/coachData'
-import { useScrubReveal } from '../../hooks/useScrubReveal'
+import { secSx } from '../../styles/dtVars'
+import useReveal from '../../hooks/useReveal'
 
-function SocialCard({ item }) {
-  const Icon = item.iconBg
-  const gradientFill = item.hoverGradient
-    ? { '[role=group]:hover & path': { fill: `url(#${item.hoverGradient})` } }
-    : undefined
+// Contacto · Tarjetas grandes: 2x2 y toda la tarjeta es el link. Arriba las redes
+// (Instagram y Transfermarkt), abajo la representación (en dorado) y el marketing.
+// De fondo, el logo de cada una en gris y tenue.
+
+function buildCards() {
+  const ig = coachData.socialMedia.find((s) => s.label === 'Instagram')
+  const tm = coachData.socialMedia.find((s) => s.label === 'TransferMarkt')
+  const [rep, mkt] = coachData.contact
+  const first = coachData.name.charAt(0) + coachData.name.slice(1).toLowerCase()
+  return [
+    ig && { role: `Directo con ${first}`, name: 'Instagram', sub: ig.handle, url: ig.url, icon: FaInstagram },
+    tm && { role: 'Ficha profesional', name: 'Transfermarkt', sub: 'Trayectoria y récord como DT', url: tm.url, img: tm.image },
+    rep && { role: rep.title, name: rep.label, sub: `${rep.handle} · Clubes y propuestas deportivas`, url: rep.url, img: rep.image, hl: true },
+    mkt && { role: mkt.title, name: mkt.label, sub: `${mkt.handle} · Marcas, prensa y acciones comerciales`, url: mkt.url, img: mkt.image },
+  ].filter(Boolean)
+}
+
+const Logo = ({ c }) => (c.icon ? <c.icon aria-hidden="true" /> : <img src={c.img} alt="" />)
+
+export default function ContactSection() {
+  const ref = useRef(null)
+  const on = useReveal(ref, 0.15)
+  const cards = buildCards()
+
   return (
-    <Box
-      as="a"
-      href={item.url}
-      target={item.url?.startsWith('http') ? '_blank' : undefined}
-      rel="noopener noreferrer"
-      position="relative"
-      overflow="hidden"
-      bg="brand.carbon"
-      border="1px solid"
-      borderColor="brand.amber"
-      borderRadius={'10px'}
-      p={{ base: 6, md: 8 }}
-      transition="all 0.3s ease"
-      role="group"
-      _hover={{
-        transform: 'translateY(-3px)',
-          borderColor: 'brand.amber',
-          bg: 'brand.bgRef',
-      }}
-    >
-      {/* watermark gigante */}
-      <Box
-        position="absolute"
-        right="-10px"
-        bottom="-40px"
-        opacity={0.2}
-        transition="all 0.4s ease"
-        _groupHover={{ opacity: 0.18, color: (item.hoverColor) }}
-        color="white"
-        pointerEvents="none"
-        sx={gradientFill}
-      >
-        <Box as={Icon} fontSize="180px" />
-      </Box>
-      <Box position="relative">
-        {item.icon && (
-        <Box
-          as={Icon}
-          fontSize="28px"
-          mb={6}
-          color="whiteAlpha.700"
-          transition="color 0.3s ease"
-          _groupHover={{ color: item.hoverColor }}
-          sx={gradientFill}
-        />
-        )}
-        {item.image && (
-          <Image
-          src={item.image}
-          alt={`Logo de ${item.label}`}
-          w={'30px'}
-          h={'30px'}
-          mb={6}
-          loading="lazy"
-          filter="brightness(0.3)"
-          color="whiteAlpha.700"
-          transition="all 0.3s ease"
-          _groupHover={{ color: item.hoverColor, filter:"brightness(0.9)"}}
-        />
-        )}
-        <Text
-          fontFamily="mono"
-          fontSize="10px"
-          letterSpacing="0.24em"
-          textTransform="uppercase"
-          color="brand.gray"
-          mb={1}
-          _groupHover={{ color: 'brand.bone' }}
-        >
-          {item.label}
-        </Text>
-        <Text fontFamily="heading" color={'brand.bone'} fontSize={{base:'xl',md:"2xl"}} _groupHover={{ color: 'brand.gray2' }}>
-
-          {item.handle}
-        </Text>
-      </Box>
+    <Box as="section" id="contact" sx={sx}>
+      <div className="sh">
+        <div className="k">Hablemos</div>
+        <h2>Contacto</h2>
+      </div>
+      <div className={`g${on ? ' in' : ''}`} ref={ref}>
+        {cards.map((c, i) => (
+          <a key={c.name} className={c.hl ? 'hl' : ''} href={c.url} target="_blank" rel="noopener noreferrer" style={{ '--d': `${i * 0.07}s` }}>
+            <span className="wm" aria-hidden="true"><Logo c={c} /></span>
+            <div className="top">
+              <span className="lg"><Logo c={c} /></span>
+              <span className="ar" aria-hidden="true">↗</span>
+            </div>
+            <div>
+              <div className="r">{c.role}</div>
+              <h3>{c.name}</h3>
+              <div className="h">{c.sub}</div>
+            </div>
+          </a>
+        ))}
+      </div>
     </Box>
   )
 }
 
-function ContactRow({ item, gold }) {
-  const Icon = item.icon
-  return (
-    <Box
-      as="a"
-      href={item.url}
-      target={item.url?.startsWith('http') ? '_blank' : undefined}
-      rel="noopener noreferrer"
-      display="block"
-      bg="rgba(255,255,255,0.02)"
-      border="1px solid"
-      borderColor={gold ? 'brand.orangeLight' : 'brand.amber'}
-      borderRadius='10px'
-      borderLeftColor= {gold ? 'brand.orangeLight' : 'brand.amber'}
-      borderLeftWidth= '4px'
-      borderLeftStyle= 'solid'
-      p={{ base: 5, md: 8 }}
-      transition="all 0.3s ease"
-      role="group"
-      _hover={{
-        transform: 'translateY(-3px)',
-        borderColor: gold ? 'brand.orangeLight' : 'brand.amber',
-        bg: gold ? 'rgba(163,107,44,0.04)' : 'brand.bgRef',
-      }}
-    >
-      <Flex align="center" gap={4}>
-        {item.icon && (
-          <Box
-            ml={3}
-            as={Icon}
-            fontSize="40px"
-            color='whiteAlpha.400'
-            opacity={0.4}
-            transition='all 0.8 ease'
-            _groupHover={{ opacity: 1, color: 'brand.brown' }}
-          />
-        )}
-        {item.image && (
-          <Box boxSize="60px" overflow="hidden" transition="all 0.5s ease" >
-            <Image
-            src={item.image}
-            alt={`Logo de ${item.label}`}
-            w="100%"
-            loading="lazy"
-            filter="brightness(0.3)"
-            transition="all 0.3s ease"
-            _groupHover={{ 
-              filter: 'brightness(0.98)',
-             }}
-             />
-          </Box>
-        )}
-        <Box ml={gold ? '8px' : '16px'}>
-          <Text
-            fontFamily="mono"
-            fontSize="10px"
-            letterSpacing="0.24em"
-            textTransform="uppercase"
-            color="brand.gray"
-            _groupHover={{ color: 'brand.bone' }}
-          >
-            {item.label}
-          </Text>
-          <Text 
-          fontFamily="heading" 
-          fontSize="2xl" 
-          color="brand.bone" 
-          fontWeight={500} 
-          _groupHover={{ color: gold ? 'brand.orangeLight' : 'brand.gray2' }}
-          >
-            {item.handle}
-          </Text>
-        </Box>
-      </Flex>
-    </Box>
-  )
+const sx = {
+  ...secSx,
+  bg: 'var(--bg2)',
+  '.g': { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' },
+  '.g a': {
+    position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minH: '260px',
+    p: '30px', bg: '#1C181A', color: 'var(--ink)', overflow: 'hidden', border: '1px solid var(--line)',
+    opacity: 0, transform: 'translateY(24px)',
+    transition: 'opacity .8s var(--ease) var(--d), transform .8s var(--ease) var(--d), background .35s var(--ease)',
+  },
+  '.g.in a': { opacity: 1, transform: 'none' },
+  '.g a.hl': { bg: 'var(--acc2)', color: 'var(--bg)', borderColor: 'var(--acc2)' },
+  '.g a:focus-visible': { outline: '2px solid var(--acc2)', outlineOffset: '2px' },
+  '.top': { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative' },
+  '.lg': {
+    w: '64px', h: '64px', borderRadius: '50%', bg: 'var(--bg)', display: 'grid', placeItems: 'center',
+    color: 'var(--acc2)', fontSize: '28px', overflow: 'hidden', p: '7px',
+  },
+  '.lg img': { w: '100%', h: '100%', objectFit: 'contain', borderRadius: '50%' },
+  '.ar': {
+    w: '48px', h: '48px', borderRadius: '50%', border: '1.5px solid currentColor', display: 'grid', placeItems: 'center',
+    fontSize: '18px', transition: 'transform .35s var(--ease)',
+  },
+  '.r': { position: 'relative', mt: '24px', fontSize: '11px', fontWeight: 700, letterSpacing: '.22em', textTransform: 'uppercase', color: 'var(--acc)' },
+  '.hl .r': { color: 'var(--bg)', opacity: 0.7 },
+  '.g h3': { position: 'relative', mt: '8px', font: '400 clamp(30px,2.8vw,44px)/1 var(--disp)', textTransform: 'uppercase' },
+  '.h': { position: 'relative', mt: '8px', fontSize: '15px', opacity: 0.75 },
+  '.wm': {
+    position: 'absolute', right: '-24px', bottom: '-34px', w: '190px', h: '190px', display: 'grid', placeItems: 'center',
+    fontSize: '190px', lineHeight: 0, opacity: 0.08, pointerEvents: 'none', color: 'var(--ink)',
+  },
+  '.wm img': { w: '100%', h: '100%', objectFit: 'contain', filter: 'grayscale(1) brightness(1.6)' },
+  '.hl .wm': { opacity: 0.22, color: 'var(--bg)' },
+  '.hl .wm img': { filter: 'grayscale(1) brightness(.4)', mixBlendMode: 'multiply' },
+  '@media (hover:hover) and (pointer:fine)': {
+    '.g a:not(.hl):hover': { bg: '#241e21' },
+    '.g a:hover .ar': { transform: 'rotate(45deg)' },
+  },
+  '@media (prefers-reduced-motion: reduce)': { '.g a': { opacity: 1, transform: 'none', transition: 'none' } },
+  '@media (max-width: 820px)': {
+    '.g': { gridTemplateColumns: '1fr' },
+    '.g a': { minH: '200px', p: '22px' },
+    '.wm': { w: '140px', h: '140px', fontSize: '140px' },
+  },
 }
-
-export function ContactSection() {
-  const professional = coachData.contact.filter(
-    (c) => c.title === 'Representante Deportivo'
-  )
-  const representative = coachData.contact.filter(
-    (c) => c.title === 'Contacto Marketing'
-  )
-
-  const sectionRef = useRef(null)
-  const headerRef  = useRef(null)
-  const socialRef  = useRef(null)
-  const proRef     = useRef(null)
-  const repRef     = useRef(null)
-
-  useScrubReveal(sectionRef, {
-    elements: [
-      { ref: headerRef, fromVars: { y: 50, opacity: 0 }, vars: { y: 0, opacity: 1 } },
-      { ref: socialRef, fromVars: { y: 40, opacity: 0 }, vars: { y: 0, opacity: 1 } },
-      { ref: proRef,    fromVars: { y: 40, opacity: 0 }, vars: { y: 0, opacity: 1 } },
-      { ref: repRef,    fromVars: { y: 40, opacity: 0 }, vars: { y: 0, opacity: 1 } },
-    ],
-    start: 'top 80%',
-    end:   'top 35%',
-  })
-
-  return (
-    <Box
-      as="section"
-      id="contact"
-      ref={sectionRef}
-      position="relative"
-      bg="brand.negro"
-      px={{ base: 6, md: 12, lg: 20 }}
-      py={{ base: 20, md: 28 }}
-      overflow="hidden"
-    >
-      <Box className="deco-grid" />
-
-      <Box position="relative" zIndex={1} maxW="1400px" mx="auto">
-        {/* Header */}
-        <Box ref={headerRef} mb={{ base: 8, md: 10 }}>
-          <Text fontFamily="mono" fontSize="10px" color="brand.boneWarm" letterSpacing="0.28em"
-                  textTransform="uppercase" letterSpacing="widest">
-            Representación · Redes
-          </Text>
-          <Text as="h2" fontFamily="heading" fontSize={{ base: '5xl', lg: '6xl' }}
-                  color="brand.dorado" lineHeight={1}>
-            Contacto
-          </Text>
-        </Box>
-
-        {/* Social media */}
-        <Box ref={socialRef} mb={4}>
-          <Text
-            fontFamily="mono"
-            fontSize="11px"
-            letterSpacing="0.28em"
-            textTransform="uppercase"
-            color="brand.amber"
-            mb={5}
-          >
-            Redes sociales
-          </Text>
-          {/* Definición del degradado oficial de Instagram (referenciado por fill: url(#insta-gradient)) */}
-          <Box as="svg" w={0} h={0} position="absolute" aria-hidden>
-            <defs>
-              <linearGradient id="insta-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%"   stopColor="#f09433" />
-                <stop offset="25%"  stopColor="#e6683c" />
-                <stop offset="50%"  stopColor="#dc2743" />
-                <stop offset="75%"  stopColor="#cc2366" />
-                <stop offset="100%" stopColor="#bc1888" />
-              </linearGradient>
-            </defs>
-          </Box>
-          <SimpleGrid columns={{ base: 1, sm: 2, lg: 2 }} spacing={4}>
-            {coachData.socialMedia.map((s, i) => (
-              <SocialCard key={i} item={s} />
-            ))}
-          </SimpleGrid>
-        </Box>
-
-        {/* Contacto profesional */}
-        <Box ref={proRef} mb={4}>
-          <Text
-            fontFamily="mono"
-                fontSize="11px"
-                letterSpacing="0.28em"
-                textTransform="uppercase"
-                color="brand.amber"
-                mb={5}
-          >
-            Representante Deportivo
-          </Text>
-          <Grid templateColumns={{ base: '1fr', md: '1fr' }} gap={4}>
-            {professional.map((c, i) => (
-              <ContactRow key={i} item={c} />
-            ))}
-          </Grid>
-        </Box>
-
-        {/* Representante */}
-        <Box ref={repRef}>
-          <Text
-            fontFamily="mono"
-                fontSize="11px"
-                letterSpacing="0.28em"
-                textTransform="uppercase"
-                color="brand.orangeLight"
-                mb={5}
-          >
-            Representante de marketing
-          </Text>
-          <Grid templateColumns={{ base: '1fr', md: '1fr' }} gap={4}>
-            {representative.map((c, i) => (
-              <ContactRow key={i} item={c} gold />
-            ))}
-          </Grid>
-        </Box>
-      </Box>
-    </Box>
-  )
-}
-
-export default ContactSection

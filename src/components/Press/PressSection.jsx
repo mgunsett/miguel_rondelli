@@ -1,211 +1,97 @@
-import { useRef, useEffect } from 'react'
-import { Box, Grid, Text, Flex, VStack, HStack, Link, Image, useToken } from '@chakra-ui/react'
-import { FaStar } from 'react-icons/fa'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import useScrubReveal from '../../hooks/useScrubReveal'
+import { useRef } from 'react'
+import { Box } from '@chakra-ui/react'
 import { coachData } from '../../data/coachData'
+import { secSx } from '../../styles/dtVars'
+import useReveal from '../../hooks/useReveal'
 
-gsap.registerPlugin(ScrollTrigger)
-
-function getInitials(name = '') {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-}
-
-function Stars({ count = 5 }) {
-  return (
-    <HStack spacing={1}>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Box key={i} as={FaStar} boxSize="14px"
-          color={i < count ? 'brand.amber' : 'whiteAlpha.200'} 
-          _groupHover={{ color: 'brand.dorado' }}
-          />
-      ))}
-    </HStack>
-  )
-}
-
-function PressCard({ article, index }) {
-  const cardRef = useRef(null)
-  const [granate, dorado, doradoSoft] = useToken('colors', ['brand.granate', 'brand.dorado', 'brand.amberLight'])
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(cardRef.current,
-        { y: 40, opacity: 0 },
-        {
-          y: 0, opacity: 1, duration: 0.8,
-          delay: index * 0.12,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: cardRef.current, start: 'top 88%', once: true },
-        }
-      )
-    })
-    return () => ctx.revert()
-  }, [index])
-
-  return (
-    <Box ref={cardRef} role="group" style={{ opacity: 0 }}>
-      {/* Burbuja */}
-      <Box
-        as={Link}
-        href={article.url}
-        isExternal
-        display="block"
-        textDecoration="none"
-        bg="brand.carbon"
-        border="1px solid"
-        borderColor="brand.amberLight"
-        borderRadius="lg"
-        p={6}
-        position="relative"
-        transition="border-color 0.35s, transform 0.35s, background 0.35s"
-        _after={{
-          content: '""', position: 'absolute', bottom: '-10px', left: 8,
-          w: 0, h: 0,
-          borderLeft: '10px solid transparent',
-          borderRight: '10px solid transparent',
-          borderTop: `10px solid ${doradoSoft}`,
-          filter: 'drop-shadow(0 1px 0 rgba(255,255,255,0.06))',
-          _groupHover: { borderTopColor: dorado },
-        }}
-        _groupHover={{
-          borderColor: 'brand.dorado',
-          transform: 'translateY(-4px)',
-          bg: 'brand.doradoAlpha',
-          _before: { width: '40px' },
-          textDecoration: 'none',
-        }}
-      >
-        <VStack align="start" spacing={4}>
-          <Flex justify="space-between" align="center" w="100%">
-            <Stars count={article.rating ?? 5} />
-            <Box
-              px={2.5} py={1}
-              bg="transparent"
-              border="1px solid"
-              borderColor="brand.amber"
-              borderRadius="sm"
-              transition="border-color 0.35s, background 0.35s"
-              _groupHover={{ bg: 'rgba(217,182,39,0.4)' }}
-              >
-                <Text fontFamily="mono" fontSize="9px" color="brand.amber"
-                textTransform="uppercase" letterSpacing="0.18em"
-                _groupHover={{ color: 'brand.bone'}}
-                >
-                {article.media}
-              </Text>
-            </Box>
-          </Flex>
-
-          <Text fontFamily="body" fontSize={{base:'xs',md:"md"}} color="brand.gray" lineHeight={1.55} _groupHover={{ color: 'brand.bone' }}>
-            “{article.title}”
-          </Text>
-
-          <Text fontFamily="mono" fontSize="11px" color="brand.gray2"
-            textTransform="uppercase" letterSpacing="0.18em"
-            transition="color 0.25s"
-            _groupHover={{ color: 'brand.rec' }}>
-            Leer más →
-          </Text>
-        </VStack>
-      </Box>
-
-      {/* Autor */}
-      <HStack spacing={3} mt={5} pl={2}>
-        <Flex
-          boxSize="42px"
-          flexShrink={0}
-          borderRadius="full"
-          overflow="hidden"
-          align="center"
-          justify="center"
-          bg={`linear-gradient(135deg, ${granate}, ${dorado})`}
-          border="1px solid"
-          borderColor="brand.amber"
-          transition="border-color 0.35s, box-shadow 0.35s"
-          _groupHover={{
-            borderColor: 'brand.rojo',
-            boxShadow: '0 0 0 3px rgba(217,182,39,0.28)',
-          }}
-        >
-          {article.logo ? (
-            <Image
-              src={article.logo}
-              alt={`Logo de ${article.media}`}
-              boxSize="100%"
-              objectFit="cover"
-              objectPosition="center"
-              loading="lazy"
-            />
-          ) : (
-            <Text fontFamily="heading" fontSize="lg" color="white" lineHeight={1}>
-              {getInitials(article.media)}
-            </Text>
-          )}
-        </Flex>
-        <Box>
-          <Text fontFamily="heading" fontSize="lg" color="white" lineHeight={1}>
-            {article.media}
-          </Text>
-          <Text fontFamily="mono" fontSize="10px" color="brand.gray"
-            textTransform="uppercase" letterSpacing="0.18em" mt={0.5}>
-            {article.date}
-          </Text>
-        </Box>
-      </HStack>
-    </Box>
-  )
-}
+// Prensa · Nota destacada: la primera nota grande con foto de fondo y las demás al
+// costado, apiladas. Toda la tarjeta es el link a la nota.
 
 export default function PressSection() {
-  const sectionRef = useRef(null)
-  const titleRef   = useRef(null)
+  const ref = useRef(null)
+  const on = useReveal(ref, 0.15)
+  const [featured, ...rest] = coachData.press || []
+  if (!featured) return null
 
-  useScrubReveal(sectionRef, {
-    elements: [{ ref: titleRef, fromVars: { y: 50, opacity: 0 }, vars: { y: 0, opacity: 1 } }],
-    start: 'top 80%',
-    end:   'top 40%',
-  })
+  const label = (n) => `Leer en ${n.media}: ${n.title}`
+  const Source = ({ n }) => (
+    <div className="src">
+      <img src={n.logo} alt="" />
+      {n.media}
+      {n.date && <span>· {n.date}</span>}
+    </div>
+  )
 
   return (
-    <Box
-      as="section"
-      id="prensa"
-      ref={sectionRef}
-      bg="brand.negro"
-      pb={{ base: 16, lg: 20 }}
-      pt={{ base: 2, lg: 12 }}
-      px={{ base: 5, lg: 10 }}
-    >
-      <Box maxW="1400px" mx="auto">
-        {/* Header */}
-        <Flex align="flex-end" justify="space-between" mb={4} ref={titleRef}>
-          <Box>
-            <Text fontFamily="mono" fontSize={{base:'12px',md:"10px"}} color="brand.boneWarm"
-                  textTransform="uppercase" letterSpacing="widest">
-              Lo que dicen del DT
-            </Text>
-            <Text as="h2" fontFamily="heading" fontSize={{ base: '5xl', lg: '6xl' }}
-                  color="brand.dorado" lineHeight={1}>
-              Prensa
-            </Text>
-          </Box>
-        </Flex>
-
-        {/* Cards */}
-        <Grid templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }} gap={6} mb={4}>
-          {coachData.press.map((article, i) => (
-            <PressCard key={article.title} article={article} index={i} />
-          ))}
-        </Grid>
-      </Box>
+    <Box as="section" id="prensa" sx={sx}>
+      <div className="sh">
+        <div className="k">En los medios</div>
+        <h2>Prensa</h2>
+      </div>
+      <div className={`g${on ? ' in' : ''}${rest.length ? '' : ' one'}`} ref={ref}>
+        <a className="big" href={featured.url} target="_blank" rel="noopener noreferrer" aria-label={label(featured)} style={{ '--d': '0s', gridRow: rest.length ? `span ${rest.length}` : undefined }}>
+          {coachData.pressImage && <img className="ph" src={coachData.pressImage} alt="" loading="lazy" />}
+          <span className="lbl">Nota destacada</span>
+          <Source n={featured} />
+          <h3>{featured.title}</h3>
+          {featured.summary && <p>{featured.summary}</p>}
+          <span className="go">Leer la nota ↗</span>
+        </a>
+        {rest.map((n, i) => (
+          <a key={n.url} className="sm" href={n.url} target="_blank" rel="noopener noreferrer" aria-label={label(n)} style={{ '--d': `${(i + 1) * 0.1}s` }}>
+            <Source n={n} />
+            <h3>{n.title}</h3>
+            <span className="go">Leer ↗</span>
+          </a>
+        ))}
+      </div>
     </Box>
   )
+}
+
+const sx = {
+  ...secSx,
+  '.g': { display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '12px' },
+  '.g.one': { gridTemplateColumns: '1fr' },
+  '.g a': {
+    position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', overflow: 'hidden',
+    color: 'var(--ink)', bg: 'var(--bg2)', p: '28px', minH: '260px',
+    opacity: 0, transform: 'translateY(24px)',
+    transition: 'opacity .8s var(--ease) var(--d), transform .8s var(--ease) var(--d), background .3s var(--ease)',
+  },
+  '.g.in a': { opacity: 1, transform: 'none' },
+  '.g a:focus-visible': { outline: '2px solid var(--acc2)', outlineOffset: '2px' },
+  '.big': { minH: 'clamp(520px,44vw,640px) !important', p: '40px !important' },
+  '.big .ph': {
+    position: 'absolute', inset: 0, w: '100%', h: '100%', objectFit: 'cover', objectPosition: '50% 20%',
+    transition: 'transform .9s var(--ease)',
+  },
+  '.big::after': {
+    content: '""', position: 'absolute', inset: 0,
+    bg: 'linear-gradient(0deg,#0B0A0B 8%,rgba(11,10,11,.6) 45%,transparent 75%)',
+  },
+  '.big > *:not(.ph)': { position: 'relative', zIndex: 1 },
+  '.src': { display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '12px', fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase' },
+  '.src img': { w: '38px', h: '38px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 },
+  '.src span': { color: 'var(--gray)', fontWeight: 400, whiteSpace: 'nowrap' },
+  '.big .lbl': {
+    position: 'absolute !important', top: '28px', left: '28px', bg: 'var(--acc2)', color: 'var(--bg)',
+    fontSize: '11px', fontWeight: 700, letterSpacing: '.2em', textTransform: 'uppercase', p: '8px 12px',
+  },
+  '.big h3': { mt: '18px', font: '400 clamp(30px,3.4vw,52px)/1 var(--disp)', textTransform: 'uppercase', maxW: '18ch' },
+  '.big p': { mt: '14px', font: '400 15px/1.5 var(--body)', color: '#d9d4cb', maxW: '48ch' },
+  '.sm': { border: '1px solid var(--line)' },
+  '.sm h3': { mt: '14px', font: '400 clamp(20px,1.8vw,28px)/1.08 var(--disp)', textTransform: 'uppercase', letterSpacing: '.01em' },
+  '.go': { mt: '18px', fontSize: '11px', fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--acc2)' },
+  '@media (hover:hover) and (pointer:fine)': {
+    '.big:hover .ph': { transform: 'scale(1.04)' },
+    '.sm:hover': { bg: '#1f1a1c' },
+  },
+  '@media (prefers-reduced-motion: reduce)': { '.g a': { opacity: 1, transform: 'none', transition: 'none' } },
+  '@media (max-width: 820px)': {
+    '.g': { gridTemplateColumns: '1fr' },
+    '.big': { gridRow: 'auto !important', minH: '480px !important', p: '24px !important' },
+    '.big .lbl': { top: '18px', left: '18px' },
+    '.g a': { minH: '200px', p: '22px' },
+  },
 }
