@@ -27,7 +27,7 @@ export function PhilosophySection() {
             <Text>Pizarra · {idea.tag}</Text>
             <Text color="brand.dorado">{pad(active + 1)} / {pad(IDEAS.length)}</Text>
           </Flex>
-          <TacticBoard key={idea.id} type={idea.board} on={seen} />
+          <TacticBoard type={idea.board} on={seen} />
         </Box>
       </Grid>
     </Section>
