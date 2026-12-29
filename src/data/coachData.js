@@ -23,6 +23,7 @@ import nominadosDt from '@assets/nominados_dt_2025.webp'
 // Logos de medios 
 import logo2 from '@assets/logos/logo2.webp'
 import logo3 from '@assets/logos/logo3.webp'
+import logo4 from '@assets/logos/logo4.webp'
 
 // Redes / contacto
 import transfermkt from '@assets/contact2.svg'
@@ -320,16 +321,15 @@ export const coachData = {
       media: 'Infobae',
       logo: logo2,
       title: 'Miguel Rondelli, nominado a mejor técnico de la Liga 1 2025',
-      summary: 'Su gran campaña con Cusco FC le valió la nominación junto a Jorge Fossati, Néstor Gorosito y Gerardo Ameli. Infobae lo ubicó, para muchos, como el favorito.',
       date: 'Diciembre 2025',
       url: 'https://www.infobae.com/peru/deportes/2025/12/26/premiacion-de-la-liga-1-2025-los-nominados-a-mejor-futbolista-y-tecnico-de-la-temporada-y-como-votar/',
     },
     {
-      media: 'Infobae',
-      logo: logo2, // ⚠️ reemplazar por logo de Infobae
-      title: 'Miguel Rondelli reivindica a Cusco FC tras gran 2025 pese al título de Universitario: “Fuimos el equipo que mejor jugó”',
-      date: 'Diciembre 2025',
-      url: 'https://www.infobae.com/peru/deportes/2025/12/15/miguel-rondelli-reivindica-a-cusco-fc-tras-gran-2025-pese-al-titulo-de-universitario-fuimos-el-equipo-que-mejor-jugo/',
+      media: 'La República',
+      logo: logo4,
+      title: 'DT de Cusco FC se sincera sobre dirigir la selección tras invicto en el Clausura: “Es un halago”',
+      date: 'Agosto 2025',
+      url: 'https://larepublica.pe/futbol-peruano/2025/08/05/dt-de-cusco-fc-y-su-sincera-respuesta-sobre-dirigir-la-seleccion-peruana-tras-ser-invicto-en-el-torneo-clausura-es-un-halago-264610',
     },
     {
       media: 'Fútbol Peruano',
