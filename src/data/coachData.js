@@ -18,8 +18,9 @@ import image4 from '@assets/gallery/image4.webp'
 import image5 from '@assets/gallery/image5.webp'
 import image6 from '@assets/gallery/image6.webp'
 import image9 from '@assets/gallery/image9.webp'
+// Foto de la nota destacada de Prensa
+import nominadosDt from '@assets/nominados_dt_2025.webp'
 // Logos de medios 
-import logo1 from '@assets/logos/logo1.webp'
 import logo2 from '@assets/logos/logo2.webp'
 import logo3 from '@assets/logos/logo3.webp'
 
@@ -65,7 +66,7 @@ export const coachData = {
   image: coachHero,
   image2: image9,
   staffImage: staffGroup,
-  pressImage: image2, // foto de fondo de la nota destacada
+  pressImage: nominadosDt, // foto de fondo de la nota destacada
 
   // Datos de impacto para el Hero
   impact: [
@@ -316,11 +317,12 @@ export const coachData = {
   // ── Prensa / Testimonios (artículos reales) ──
   press: [
     {
-      media: 'ESPN',
-      logo: logo1, // ⚠️ reemplazar por logo de ESPN
-      title: 'Cusco FC anunció la continuidad de Miguel Rondelli: el proyecto que lo llevó a dirigir Copa Libertadores',
+      media: 'Infobae',
+      logo: logo2,
+      title: 'Miguel Rondelli, nominado a mejor técnico de la Liga 1 2025',
+      summary: 'Su gran campaña con Cusco FC le valió la nominación junto a Jorge Fossati, Néstor Gorosito y Gerardo Ameli. Infobae lo ubicó, para muchos, como el favorito.',
       date: 'Diciembre 2025',
-      url: 'https://www.espn.com.ar/futbol/peru/nota/_/id/16018807/cusco-fc-continuidad-del-miguel-rondelli-2028-liga1',
+      url: 'https://www.infobae.com/peru/deportes/2025/12/26/premiacion-de-la-liga-1-2025-los-nominados-a-mejor-futbolista-y-tecnico-de-la-temporada-y-como-votar/',
     },
     {
       media: 'Infobae',
