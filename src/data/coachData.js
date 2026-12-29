@@ -201,15 +201,8 @@ export const coachData = {
   ],
 
   // ── Palmarés / Logros a nivel club ──
+  // Orden cronológico: del más actual al más antiguo, sin importar el peso del logro.
   honors: [
-    {
-      icon: 'trophy',
-      title: 'Subcampeón Liga 1',
-      club: 'Cusco FC',
-      year: '2025',
-      detail: 'Mejor campaña en la historia del club: venció a Sporting Cristal en la final de playoffs.',
-      featured: true,
-    },
     {
       icon: 'ticket',
       title: 'Copa Libertadores',
@@ -225,6 +218,21 @@ export const coachData = {
       detail: 'Clasificación directa a fase de grupos como subcampeón del acumulado.',
     },
     {
+      icon: 'trophy',
+      title: 'Subcampeón Liga 1',
+      club: 'Cusco FC',
+      year: '2025',
+      detail: 'Mejor campaña en la historia del club: venció a Sporting Cristal en la final de playoffs.',
+      featured: true,
+    },
+    {
+      icon: 'ticket',
+      title: 'Copa Sudamericana',
+      club: 'Cusco FC',
+      year: '2025',
+      detail: 'Primer torneo internacional del club en 5 años: 5º del acumulado 2024 con 60 puntos.',
+    },
+    {
       icon: 'ticket',
       title: 'Copa Libertadores',
       club: 'Universidad Católica',
@@ -237,13 +245,6 @@ export const coachData = {
       club: 'Universidad Católica',
       year: '2022',
       detail: 'Clasificación a la fase 2: tercero del acumulado 2021 con 54 puntos.',
-    },
-    {
-      icon: 'ticket',
-      title: 'Copa Sudamericana',
-      club: 'Cusco FC',
-      year: '2025',
-      detail: 'Primer torneo internacional del club en 5 años: 5º del acumulado 2024 con 60 puntos.',
     },
     {
       icon: 'academy',
