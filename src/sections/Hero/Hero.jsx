@@ -1,5 +1,6 @@
 import { Grid } from '@chakra-ui/react'
-import { coachData, careerTotals } from '../../data/coachData'
+import { coachData } from '../../data/coachData'
+import { useCareer } from '../../hooks/useCareer'
 import useMatches from '../../hooks/useMatches'
 import { Reveal } from '../../components/UI/Reveal'
 import { HeroText } from './HeroText'
@@ -11,6 +12,7 @@ import { MatchTicker } from './MatchTicker'
 // En mobile se apila: foto, texto y zócalo. Ocupa siempre una pantalla completa.
 export function Hero() {
   const { matches } = useMatches()
+  const { totals } = useCareer()
 
   return (
     <Grid
@@ -26,7 +28,7 @@ export function Hero() {
       templateColumns={{ base: '1fr', md: '1.05fr 1fr' }}
       templateRows={{ base: 'minmax(clamp(220px, 34svh, 320px), 1fr) auto auto', md: '1fr auto' }}
     >
-      <HeroText coach={coachData} totals={careerTotals} />
+      <HeroText coach={coachData} totals={totals} />
       <HeroVisual coach={coachData} />
       <Reveal onMount y={28} delay={0.9} gridColumn="1 / -1" gridRow={{ base: 3, md: 2 }} position="relative" zIndex={6}>
         <MatchTicker last={matches.last} next={matches.next} />

@@ -2,7 +2,8 @@ import { Box, Flex, Image, Text, chakra } from '@chakra-ui/react'
 import { useReducedMotion } from 'framer-motion'
 import { EASE, MotionBox } from '../../components/UI/Reveal'
 import { StatCard } from './StatCard'
-import { BEST_PPM, CLUBS, LINE_PATH, POINTS, TICKS, TOTALS, shortName, yOf } from './careerStats'
+import { useCareer } from '../../hooks/useCareer'
+import { shortName } from './careerStats'
 
 const Svg = chakra.svg
 const Line = chakra.line
@@ -13,16 +14,18 @@ const Stop = chakra.stop
 
 // Líneas guía y promedio de la carrera (siempre visibles)
 function Guides() {
+  const { ticks, totals, yOf } = useCareer()
   return (
     <Svg viewBox="0 0 100 100" preserveAspectRatio="none" position="absolute" inset={0} w="100%" h="100%" overflow="visible" aria-hidden="true">
-      {TICKS.map((t) => <Line key={t} x1="0" x2="100" y1={yOf(t)} y2={yOf(t)} stroke="rgba(247,244,238,0.08)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
-      <Line x1="0" x2="100" y1={yOf(TOTALS.ppm)} y2={yOf(TOTALS.ppm)} stroke="rgba(247,244,238,0.4)" strokeWidth={1.2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
+      {ticks.map((t) => <Line key={t} x1="0" x2="100" y1={yOf(t)} y2={yOf(t)} stroke="rgba(247,244,238,0.08)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
+      <Line x1="0" x2="100" y1={yOf(totals.ppm)} y2={yOf(totals.ppm)} stroke="rgba(247,244,238,0.4)" strokeWidth={1.2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
     </Svg>
   )
 }
 
 // Línea y área de la evolución: se descubren de izquierda a derecha.
 function Trend({ on }) {
+  const { linePath, points } = useCareer()
   const reduce = useReducedMotion()
   const hidden = 'inset(-10% 100% -10% 0)'
   return (
@@ -34,8 +37,8 @@ function Trend({ on }) {
             <Stop offset="1" stopColor="#D9B627" stopOpacity={0} />
           </Gradient>
         </Defs>
-        <Path d={`M${POINTS[0][0]} 100 L${LINE_PATH} L${POINTS.at(-1)[0]} 100Z`} fill="url(#trend-fill)" />
-        <Path d={`M${LINE_PATH}`} fill="none" stroke="brand.dorado" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <Path d={`M${points[0][0]} 100 L${linePath} L${points.at(-1)[0]} 100Z`} fill="url(#trend-fill)" />
+        <Path d={`M${linePath}`} fill="none" stroke="brand.dorado" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </Svg>
     </MotionBox>
   )
@@ -43,7 +46,8 @@ function Trend({ on }) {
 
 // Punto de un club: valor arriba, escudo y nombre abajo.
 function ClubPoint({ club, point, index, on }) {
-  const best = club.record.ppm === BEST_PPM
+  const { bestPpm } = useCareer()
+  const best = club.record.ppm === bestPpm
   return (
     <Box position="absolute" left={`${point[0]}%`} top={`${point[1]}%`} transform="translate(-50%, -50%)">
       <MotionBox display="flex" flexDirection="column" alignItems="center" animate={{ opacity: on ? 1 : 0 }} initial={false} transition={{ duration: 0.5, delay: 0.5 + index * 0.15 }}>
@@ -63,7 +67,8 @@ function ClubPoint({ club, point, index, on }) {
 
 // Puntos por partido de cada club, con el promedio de la carrera como línea punteada.
 export function PointsChart({ on }) {
-  const label = `Puntos por partido: ${CLUBS.map((c) => `${shortName(c.club)} ${c.record.ppm}`).join(', ')}`
+  const { clubs, points, ticks, totals, yOf } = useCareer()
+  const label = `Puntos por partido: ${clubs.map((c) => `${shortName(c.club)} ${c.record.ppm}`).join(', ')}`
 
   return (
     <StatCard delay={0.2} display="flex" flexDirection="column" px={{ base: 4, md: "1.375rem" }} pt={{ base: 5, md: 'clamp(0.875rem, 2.2vh, 1.25rem)' }} pb={{ base: 6, md: "1.625rem" }}>
@@ -71,14 +76,14 @@ export function PointsChart({ on }) {
         <Text textStyle="kicker" letterSpacing="0.26em">Puntos por partido según club</Text>
         <Flex align="center" gap={2} textStyle="label" fontWeight={400} letterSpacing="0.18em" whiteSpace="nowrap">
           <Box w="1.125rem" borderTop="1.5px dashed rgba(247,244,238,0.53)" />
-          Carrera {TOTALS.ppm.toFixed(2)} pts / PJ
+          Carrera {totals.ppm.toFixed(2)} pts / PJ
         </Flex>
       </Flex>
       <Box role="img" aria-label={label} position="relative" flex={1} ml={{ base: "1.875rem", md: 8 }} mr={{ base: 1, md: 0 }} mt={{ base: 6, md: 'clamp(1rem, 2.6vh, 1.375rem)' }} minH={{ base: '240px', md: 'clamp(130px, calc(100vh - 660px), 220px)' }}>
         <Guides />
         <Trend on={on} />
-        {TICKS.map((t) => <Text key={t} position="absolute" left={-8} top={`${yOf(t)}%`} transform="translateY(-50%)" fontSize="2xs" letterSpacing="0.08em" color="brand.gray">{t.toFixed(1)}</Text>)}
-        {CLUBS.map((club, i) => <ClubPoint key={club.club} club={club} point={POINTS[i]} index={i} on={on} />)}
+        {ticks.map((t) => <Text key={t} position="absolute" left={-8} top={`${yOf(t)}%`} transform="translateY(-50%)" fontSize="2xs" letterSpacing="0.08em" color="brand.gray">{t.toFixed(1)}</Text>)}
+        {clubs.map((club, i) => <ClubPoint key={club.club} club={club} point={points[i]} index={i} on={on} />)}
       </Box>
     </StatCard>
   )

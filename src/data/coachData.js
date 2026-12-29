@@ -365,9 +365,9 @@ export const coachData = {
 
 // Totales de primera división calculados desde el récord de cada club (career[].record).
 // Es la fuente que usa el rediseño (hero, gestión), así los números cierran con la suma por club.
-export const careerTotals = (() => {
-  const recs = coachData.career.map((c) => c.record).filter(Boolean)
+export function totalsOf(career) {
+  const recs = career.map((c) => c.record).filter(Boolean)
   const sum = (k) => recs.reduce((a, r) => a + r[k], 0)
   const pj = sum('pj'), pg = sum('pg'), pe = sum('pe'), pp = sum('pp')
   return { pj, pg, pe, pp, ppm: +((pg * 3 + pe) / pj).toFixed(2), winPct: +((pg / pj) * 100).toFixed(1), clubs: recs.length }
-})()
+}

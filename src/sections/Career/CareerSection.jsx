@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Box, Container, Flex } from '@chakra-ui/react'
 import { useInView } from 'framer-motion'
-import { coachData } from '../../data/coachData'
+import { useCareer } from '../../hooks/useCareer'
 import { Grow } from '../../components/UI/Reveal'
 import { PAGE_PX, Section } from '../../components/UI/Section'
 import { CareerHeader } from './CareerHeader'
@@ -14,7 +14,7 @@ const HIDE_SCROLLBAR = { scrollbarWidth: 'none', '&::-webkit-scrollbar': { displ
 // Trayectoria · Recorrido: un carril horizontal de paradas, del club actual (izquierda) al
 // comienzo (derecha). Se recorre con flechas, arrastrando o deslizando.
 export function CareerSection() {
-  const career = coachData.career
+  const { career } = useCareer()
   const { railRef, rowRef, edges, bar, ticks, rowW, scrollStep } = useCareerRail(career)
   const drawn = useInView(rowRef, { once: true, amount: 0.2 })
 

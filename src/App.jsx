@@ -11,6 +11,7 @@ import { StaffSection } from './sections/Staff/StaffSection'
 import { PressSection } from './sections/Press/PressSection'
 import { GallerySection } from './sections/Gallery/GallerySection'
 import { ContactSection } from './sections/Contact/ContactSection'
+import { CareerProvider } from './hooks/useCareer'
 import AdminPage from './pages/AdminPage'
 
 function Landing() {
@@ -36,7 +37,7 @@ function Landing() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/"      element={<Landing />} />
+      <Route path="/"      element={<CareerProvider><Landing /></CareerProvider>} />
       <Route path="/admin" element={<AdminPage />} />
     </Routes>
   )

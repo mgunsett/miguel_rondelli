@@ -4,14 +4,15 @@ import { coachData } from '../../data/coachData'
 import CountUp from '../../components/UI/CountUp'
 import { EASE, MotionCircle } from '../../components/UI/Reveal'
 import { StatCard } from './StatCard'
-import { TOTALS } from './careerStats'
+import { useCareer } from '../../hooks/useCareer'
 
 const CIRCUMFERENCE = 2 * Math.PI * 45
-const WIN_RATE = (TOTALS.pg / TOTALS.pj) * 100
 
 // Efectividad: anillo de victorias sobre una foto en blanco y negro.
 export function EffectivenessCard({ on }) {
   const reduce = useReducedMotion()
+  const { totals } = useCareer()
+  const winRate = (totals.pg / totals.pj) * 100
   const ring = { cx: 50, cy: 50, r: 45, fill: 'none', strokeWidth: 7 }
 
   return (
@@ -29,13 +30,13 @@ export function EffectivenessCard({ on }) {
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}
             initial={reduce ? false : { strokeDashoffset: CIRCUMFERENCE }}
-            animate={{ strokeDashoffset: on ? CIRCUMFERENCE * (1 - WIN_RATE / 100) : CIRCUMFERENCE }}
+            animate={{ strokeDashoffset: on ? CIRCUMFERENCE * (1 - winRate / 100) : CIRCUMFERENCE }}
             transition={{ duration: reduce ? 0 : 1.6, delay: 0.2, ease: EASE }}
           />
         </chakra.svg>
         <Flex position="absolute" inset={0} direction="column" align="center" justify="center">
           <Text textStyle="display" fontSize={{ base: '54px', md: 'clamp(40px, 6.6vh, 58px)' }} sx={{ fontVariantNumeric: 'tabular-nums' }}>
-            <CountUp value={WIN_RATE.toFixed(1)} run={on} />
+            <CountUp value={winRate.toFixed(1)} run={on} />
             <Text as="small" fontSize="0.42em" color="brand.dorado">%</Text>
           </Text>
           <Text textStyle="label" letterSpacing="0.24em">de victorias</Text>
@@ -43,7 +44,7 @@ export function EffectivenessCard({ on }) {
       </Box>
 
       <Text position="relative" textAlign="center" fontSize={{ base: '2xs', md: 'xs' }} fontWeight={600} letterSpacing="caps" textTransform="uppercase" color="brand.bone70">
-        Carrera completa · {TOTALS.pj} partidos
+        Carrera completa · {totals.pj} partidos
       </Text>
     </StatCard>
   )
