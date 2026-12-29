@@ -13,7 +13,7 @@ export function HonorsSection() {
     <Section id="palmares" bg="brand.carbon">
       <SectionHeader kicker="Logros a nivel club" title="Palmarés" />
       <Box borderTop="1px solid" borderColor="brand.line">
-        {coachData.honors.map((honor, i) => <HonorRow key={honor.title} honor={honor} logo={logoFor(honor.club)} index={i} />)}
+        {coachData.honors.map((honor, i) => <HonorRow key={`${honor.title}-${honor.club}-${honor.year}`} honor={honor} logo={logoFor(honor.club)} index={i} />)}
       </Box>
     </Section>
   )

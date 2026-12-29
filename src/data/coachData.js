@@ -130,7 +130,7 @@ export const coachData = {
       logo: escudoMelgar,
       shortName: 'MEL',
       record: { pj: 11, ppm: 1.64, pg: 5, pp: 3, pe: 3 },
-      highlights: ['Proyecto 2026 – 2027', '5 triunfos en los primeros 9 partidos'],
+      highlights: ['Clasificación a Copa Libertadores 2027', 'Proyecto 2026 – 2027', '5 triunfos en los primeros 9 partidos'],
     },
     {
       club: 'Cusco FC',
@@ -170,7 +170,11 @@ export const coachData = {
       logo: escudoUcatolica,
       shortName: 'UCA',
       record: { pj: 45, ppm: 1.69, pg: 22, pp: 13, pe: 10 },
-      highlights: ['Debut como DT en primera división'],
+      highlights: [
+        'Clasificación a Copa Libertadores 2023',
+        'Clasificación a Copa Libertadores 2022',
+        'Debut como DT en primera división',
+      ],
     },
     {
       club: 'U. Católica — Formativas',
@@ -209,9 +213,30 @@ export const coachData = {
     {
       icon: 'ticket',
       title: 'Copa Libertadores',
+      club: 'FBC Melgar',
+      year: '2027',
+      detail: 'Clasificación a la fase 1 con la campaña 2026. Primer rival: Real Potosí, de Bolivia.',
+    },
+    {
+      icon: 'ticket',
+      title: 'Copa Libertadores',
       club: 'Cusco FC',
       year: '2026',
       detail: 'Clasificación directa a fase de grupos como subcampeón del acumulado.',
+    },
+    {
+      icon: 'ticket',
+      title: 'Copa Libertadores',
+      club: 'Universidad Católica',
+      year: '2023',
+      detail: 'Clasificación a la fase 2 con la campaña 2022: segundo en las dos etapas de la LigaPro.',
+    },
+    {
+      icon: 'ticket',
+      title: 'Copa Libertadores',
+      club: 'Universidad Católica',
+      year: '2022',
+      detail: 'Clasificación a la fase 2: tercero del acumulado 2021 con 54 puntos.',
     },
     {
       icon: 'ticket',
