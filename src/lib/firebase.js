@@ -29,3 +29,8 @@ export const storage = app ? getStorage(app) : null
 export function playerMatchDoc(slot) {
   return doc(db, 'players', PLAYER_SLUG, 'matches', slot)
 }
+
+// Números del DT con su equipo ('coach'): los carga el panel, la landing sólo los lee
+export function playerStatsDoc(id) {
+  return doc(db, 'players', PLAYER_SLUG, 'stats', id)
+}
