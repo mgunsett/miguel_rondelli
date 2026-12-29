@@ -2,10 +2,8 @@ import { Box, Grid, Heading, Image, Text } from '@chakra-ui/react'
 import { Reveal } from '../../components/UI/Reveal'
 
 // Un logro como renglón de acta: año en contorno, título, club, detalle y escudo.
-// El destacado lleva una barra roja y el año relleno en dorado.
-export function HonorRow({ honor, logo, index }) {
-  const featured = honor.featured
-
+// El destacado (el más reciente) lleva una barra roja y el año relleno en dorado.
+export function HonorRow({ honor, logo, index, featured = false }) {
   return (
     <Reveal delay={index * 0.08} role="group" position="relative" borderBottom="1px solid" borderColor="brand.line">
       {featured && <Box position="absolute" top={0} bottom={0} left={{ base: -5, md: -6 }} w={{ base: "3px", md: 1 }} bg="brand.rojo" />}

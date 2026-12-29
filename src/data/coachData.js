@@ -202,6 +202,7 @@ export const coachData = {
 
   // ── Palmarés / Logros a nivel club ──
   // Orden cronológico: del más actual al más antiguo, sin importar el peso del logro.
+  // El primero de la lista se destaca solo en dorado y rojo.
   honors: [
     {
       icon: 'ticket',
@@ -223,7 +224,6 @@ export const coachData = {
       club: 'Cusco FC',
       year: '2025',
       detail: 'Mejor campaña en la historia del club: venció a Sporting Cristal en la final de playoffs.',
-      featured: true,
     },
     {
       icon: 'ticket',
