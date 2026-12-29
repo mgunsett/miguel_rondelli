@@ -1,4 +1,4 @@
-import { Badge, Box, Circle, Flex, Icon, Image, Text } from '@chakra-ui/react'
+import { Badge, Box, Circle, Flex, Grid, Icon, Image, Text } from '@chakra-ui/react'
 import { Reveal } from '../../components/UI/Reveal'
 
 // Medidas que se achican en pantallas bajas (escudo-parada y espacio hasta la tarjeta)
@@ -20,17 +20,23 @@ function Chip({ children, tone }) {
   return <Badge variant="outline" border="1px solid" borderRadius="full" px={2} py={1} fontFamily="mono" fontSize="2xs" letterSpacing="0.16em" boxShadow="none" {...tones[tone]}>{children}</Badge>
 }
 
+const goalsAvg = (n, pj) => (n / pj).toFixed(1)
+
+// Partidos de la etapa; con datos de la API suma goles por partido y % de puntos.
 function Record({ record }) {
-  const items = [[record.pj, 'PJ'], [record.pg, 'PG'], [record.pe, 'PE'], [record.pp, 'PP']]
+  const rows = [[[record.pj, 'PJ'], [record.pg, 'PG', true], [record.pe, 'PE'], [record.pp, 'PP']]]
+  if (record.fromApi) {
+    rows.push([[record.gf, 'GF'], [record.gc, 'GC'], [goalsAvg(record.gf, record.pj), 'GF/PJ'], [`${Math.round(record.pctPuntos)}%`, 'Pts', true]])
+  }
   return (
-    <Flex mt={{ base: 4, md: 'clamp(0.75rem, 2vh, 1.125rem)' }} gap={4}>
-      {items.map(([value, label]) => (
+    <Grid position="relative" templateColumns="repeat(4, auto)" justifyContent="space-between" mt={{ base: 4, md: 'clamp(0.75rem, 2vh, 1.125rem)' }} mb={{ base: 4, md: 'clamp(0.75rem, 2vh, 1.125rem)' }} columnGap={3} rowGap={{ base: 3, md: 'clamp(0.5rem, 1.4vh, 0.75rem)' }}>
+      {rows.flat().map(([value, label, gold]) => (
         <Box key={label}>
-          <Text textStyle="display" fontSize="24px" color={label === 'PG' ? 'brand.dorado' : 'brand.bone'}>{value}</Text>
+          <Text textStyle="display" fontSize="24px" color={gold ? 'brand.dorado' : 'brand.bone'} sx={{ fontVariantNumeric: 'tabular-nums' }}>{value}</Text>
           <Text textStyle="label" letterSpacing="caps">{label}</Text>
         </Box>
       ))}
-    </Flex>
+    </Grid>
   )
 }
 
