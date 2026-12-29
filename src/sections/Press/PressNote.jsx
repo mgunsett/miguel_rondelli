@@ -35,8 +35,9 @@ export function PressNote({ note, featured = false, span = 1, delay = 0 }) {
         {featured && (
           <>
             {coachData.pressImage && <Image src={coachData.pressImage} alt="" loading="lazy" position="absolute" inset={0} w="100%" h="100%" objectFit="cover" objectPosition="50% 20%" transition="transform 0.9s" _groupHover={{ transform: 'scale(1.04)' }} />}
-            {/* La imagen trae texto propio: el degradado tapa todo lo que queda detrás del título */}
-            <Box position="absolute" inset={0} bg={{ base: 'linear-gradient(0deg, #0B0A0B 54%, rgba(11,10,11,0.94) 63%, transparent 72%)', md: 'linear-gradient(0deg, #0B0A0B 40%, rgba(11,10,11,0.94) 55%, transparent 68%)' }} />
+            {/* La imagen trae texto propio: se oscurece solo la esquina del título y el resto queda a la vista */}
+            <Box position="absolute" inset={0} bg={{ base: 'radial-gradient(ellipse 105% 66% at 0% 100%, #0B0A0B 62%, rgba(11,10,11,0.9) 78%, transparent 100%)', md: 'radial-gradient(ellipse 78% 68% at 0% 100%, #0B0A0B 62%, rgba(11,10,11,0.9) 78%, transparent 100%)' }} />
+            <Box position="absolute" inset={0} bg="linear-gradient(0deg, #0B0A0B 0%, transparent 28%)" />
             <Text position="absolute" top={{ base: 4, md: "1.375rem" }} left={{ base: 4, md: "1.375rem" }} px={2.5} py={1.5} bg="brand.dorado" color="brand.negro" fontSize="2xs" fontWeight={700} letterSpacing="caps" textTransform="uppercase">Nota destacada</Text>
           </>
         )}
