@@ -116,6 +116,9 @@ export const coachData = {
   ],
 
   // ── Trayectoria como DT ──
+  // `record` es el respaldo fijo (Transfermarkt / BeSoccer, jul 2026). Con `statsId`, los
+  // números salen de esa etapa en stats/coachHistory: el panel los trae de API-Football
+  // una sola vez. Los del club actual salen de stats/coach, siempre al día.
 
   career: [
     {
@@ -135,6 +138,7 @@ export const coachData = {
       years: '2023 — 2026',
       role: 'Director Técnico',
       stage: 'primera',
+      statsId: 'cusco_fc',
       logo: escudoCusco,
       shortName: 'CUS',
       record: { pj: 80, ppm: 1.79, pg: 41, pp: 19, pe: 20 },
@@ -150,6 +154,7 @@ export const coachData = {
       years: '2023',
       role: 'Director Técnico',
       stage: 'primera',
+      statsId: 'emelec',
       logo: escudoEmelec,
       shortName: 'EME',
       record: { pj: 19, ppm: 1.16, pg: 6, pp: 9, pe: 4 },
@@ -161,6 +166,7 @@ export const coachData = {
       years: '2021 — 2022',
       role: 'Director Técnico',
       stage: 'primera',
+      statsId: 'u_catolica_ecu',
       logo: escudoUcatolica,
       shortName: 'UCA',
       record: { pj: 45, ppm: 1.69, pg: 22, pp: 13, pe: 10 },
@@ -369,5 +375,7 @@ export function totalsOf(career) {
   const recs = career.map((c) => c.record).filter(Boolean)
   const sum = (k) => recs.reduce((a, r) => a + r[k], 0)
   const pj = sum('pj'), pg = sum('pg'), pe = sum('pe'), pp = sum('pp')
-  return { pj, pg, pe, pp, ppm: +((pg * 3 + pe) / pj).toFixed(2), winPct: +((pg / pj) * 100).toFixed(1), clubs: recs.length }
+  // Goles sólo si están los de todos los clubes: si no, el promedio mentiría
+  const gf = recs.every((r) => Number.isFinite(r.gf)) ? sum('gf') : null
+  return { pj, pg, pe, pp, gf, ppm: +((pg * 3 + pe) / pj).toFixed(2), winPct: +((pg / pj) * 100).toFixed(1), clubs: recs.length }
 }

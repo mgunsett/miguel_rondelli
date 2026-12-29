@@ -5,11 +5,13 @@ import { useCareer } from '../../hooks/useCareer'
 import { GOALS_PER_GAME } from './careerStats'
 import { StatCard } from './StatCard'
 
+const goalsPerGame = (totals) => (totals.gf === null ? GOALS_PER_GAME : totals.gf / totals.pj)
+
 const kpisOf = (totals) => [
   { value: totals.pj, label: 'Partidos dirigidos' },
   { value: totals.pg, label: 'Victorias', gold: true },
   { value: totals.ppm.toFixed(2), label: 'Puntos por partido' },
-  ...(GOALS_PER_GAME ? [{ value: GOALS_PER_GAME.toFixed(1), label: 'Goles a favor / PJ' }] : []),
+  ...(goalsPerGame(totals) ? [{ value: goalsPerGame(totals).toFixed(1), label: 'Goles a favor / PJ' }] : []),
 ]
 
 // Cuatro números clave de la carrera.

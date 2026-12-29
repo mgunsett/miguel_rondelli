@@ -17,7 +17,8 @@ const GAP = 'clamp(0.625rem, 1.6vh, 0.875rem)'
 export function ManagementSection() {
   const ref = useRef(null)
   const on = useReveal(ref, 0.15)
-  const { current } = useCareer()
+  const { current, allFromApi } = useCareer()
+  const updated = current && new Date(current.updated_at).toLocaleDateString('es-AR')
 
   return (
     <Section id="estadisticas">
@@ -33,7 +34,7 @@ export function ManagementSection() {
         </Grid>
         <CurrentClubCard on={on} />
         <Text textStyle="label" mt={1} fontWeight={400} letterSpacing="0.14em" color="rgba(167,158,161,0.6)">
-          Fuente: Transfermarkt y BeSoccer · Julio 2026{current && ` · ${current.equipo}: API-Football, al ${new Date(current.updated_at).toLocaleDateString('es-AR')}`}
+          {allFromApi ? `Fuente: API-Football · Partidos oficiales, al ${updated}` : <>Fuente: Transfermarkt y BeSoccer · Julio 2026{current && ` · ${current.equipo}: API-Football, al ${updated}`}</>}
         </Text>
       </Grid>
     </Section>
